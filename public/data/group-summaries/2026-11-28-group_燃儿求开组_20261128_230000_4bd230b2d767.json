@@ -10,53 +10,8 @@
     "structured_user_ids": "per-export placeholders",
     "raw_chat_included": false,
     "internal_prompts_included": false,
-    "free_text_review_required": false,
-    "redactions": [
-      "user_analysis.user-005.nickname",
-      "user_analysis.user-002.nickname",
-      "user_analysis.user-004.nickname",
-      "user_analysis.user-003.nickname",
-      "user_analysis.user-001.nickname",
-      "user_analysis.user-007.nickname",
-      "user_analysis.user-006.nickname",
-      "user_analysis.user-008.nickname",
-      "user_analysis.user-009.nickname",
-      "user_analysis.user-011.nickname",
-      "user_analysis.user-012.nickname",
-      "user_analysis.user-013.nickname",
-      "user_analysis.user-014.nickname",
-      "user_analysis.user-010.nickname",
-      "user_analysis.user-015.nickname",
-      "statistics.activity_visualization.user_activity_ranking.0.nickname",
-      "statistics.activity_visualization.user_activity_ranking.1.nickname",
-      "statistics.activity_visualization.user_activity_ranking.2.nickname",
-      "statistics.activity_visualization.user_activity_ranking.3.nickname",
-      "statistics.activity_visualization.user_activity_ranking.4.nickname",
-      "statistics.activity_visualization.user_activity_ranking.5.nickname",
-      "statistics.activity_visualization.user_activity_ranking.6.nickname",
-      "statistics.activity_visualization.user_activity_ranking.7.nickname",
-      "statistics.activity_visualization.user_activity_ranking.8.nickname",
-      "statistics.activity_visualization.user_activity_ranking.9.nickname",
-      "topics.0.contributors",
-      "topics.0.detail",
-      "topics.1.contributors",
-      "topics.1.detail",
-      "topics.2.contributors",
-      "topics.2.detail",
-      "topics.3.contributors",
-      "topics.3.detail",
-      "topics.4.contributors",
-      "topics.4.detail",
-      "chat_quality_review.title",
-      "chat_quality_review.subtitle",
-      "chat_quality_review.summary",
-      "chat_quality_review.dimensions.0.comment",
-      "chat_quality_review.dimensions.1.comment",
-      "chat_quality_review.dimensions.2.comment",
-      "chat_quality_review.dimensions.3.comment",
-      "chat_quality_review.dimensions.4.comment",
-      "statistics.golden_quotes (omitted from public archive)"
-    ]
+    "free_text_review_required": true,
+    "redactions": []
   },
   "analysis_result": {
     "statistics": {
@@ -64,7 +19,38 @@
       "total_characters": 21028,
       "participant_count": 15,
       "most_active_period": "01:00-02:00",
-      "golden_quotes": [],
+      "golden_quotes": [
+        {
+          "content": "你们想不想骑在桌子上撸管的时候听到旁边床上传来翻身声",
+          "sender": "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）",
+          "reason": "在群友们正经讨论游戏怪物设计时，[user-001] 突然提出这个极其炸裂的灵魂发问。不仅“骑在桌子上”的施法姿势过于清奇逆天，还精准描绘了宿舍极限偷感与社死边缘的刺激心理，引得 [user-005] 发出灵魂质问，属于教科书级的神人发情发言。",
+          "user_id": "user-001"
+        },
+        {
+          "content": "就是，有人可以摸我的乃子，然后可以装半个挤奶的桶呀。",
+          "sender": "亚卡莱特ᅠ⁧呃呜喵⁧‭",
+          "reason": "原本群里在用“半桶水”比喻日语N1水平，[user-002] 突然声称自己是“半桶奶”，紧接着毫无铺垫地展开了一段极其逆天的产奶XP自白。思路从语言考试瞬间跳跃到人体榨乳，突破语境的荒诞感和羞耻度拉满。",
+          "user_id": "user-002"
+        },
+        {
+          "content": "腹股沟夹出来的那个为什么那么性感，啊等等，那会儿居然勃起了。撸个管先。。\n啊，所以说解释一下这个为什么性感，呃又勃起了，等等，稍等。\n你们看这个图像，啊，又勃起了，稍微等一下。\n说到哪儿了？所以说这里腹股沟，又勃起了，稍等。",
+          "sender": "👆ミスタ",
+          "reason": "当群友一本正经探讨“腹股沟”的解剖学定义时，[user-003] 直接开启了沉浸式“赛博发情直播”。将严肃的学术探讨瞬间解构为由于过度性奋而导致逻辑不断中断的荒谬现场，极具冲击力，甚至引来 [user-004] 的复读。",
+          "user_id": "user-003"
+        },
+        {
+          "content": "那我能带上我的假阳具让我爸妈大吃一惊",
+          "sender": "👆ミスタ",
+          "reason": "群友们正在畅想“如果不保留记忆但保留一件物品重生回2020年”的科幻设定，别人都在想囤显卡或带AI订阅，[user-003] 却得出了带情趣用品回去震撼父母的反常规结论，脑回路清奇且逆天，充满孝心变质的黑色幽默。",
+          "user_id": "user-003"
+        },
+        {
+          "content": "所以到底有有没有人能找到早期AI时期我生的那个肌肉橡皮人鸭子下体伸出花洒握着当麦克风唱歌图",
+          "sender": "🏗隰辰煦🏗",
+          "reason": "在回忆早期AI发展史时，[user-004] 抛出了一个人类大脑几乎无法独立组合出的猎奇词汇串。“肌肉橡皮人鸭子”、“下体伸出花洒”、“当麦克风唱歌”，每一个元素都极具精神污染，完美展现了神人用AI赛博炼蛊的颠覆性脑洞。",
+          "user_id": "user-004"
+        }
+      ],
       "emoji_count": 56,
       "emoji_statistics": {
         "face_count": 56,
@@ -114,52 +100,52 @@
         "user_activity_ranking": [
           {
             "user_id": "user-004",
-            "nickname": "[公开版已隐去]",
+            "nickname": "🏗隰辰煦🏗",
             "message_count": 496
           },
           {
             "user_id": "user-005",
-            "nickname": "[公开版已隐去]",
+            "nickname": "澄净羽之颂",
             "message_count": 359
           },
           {
             "user_id": "user-003",
-            "nickname": "[公开版已隐去]",
+            "nickname": "👆ミスタ",
             "message_count": 258
           },
           {
             "user_id": "user-002",
-            "nickname": "[公开版已隐去]",
+            "nickname": "亚卡莱特ᅠ⁧呃呜喵⁧‭",
             "message_count": 210
           },
           {
             "user_id": "user-001",
-            "nickname": "[公开版已隐去]",
+            "nickname": "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）",
             "message_count": 193
           },
           {
             "user_id": "user-006",
-            "nickname": "[公开版已隐去]",
+            "nickname": "ai.👩▽🥩🕷️、🌞😌🍎🍏🪨🌳🐦🪈",
             "message_count": 119
           },
           {
             "user_id": "user-007",
-            "nickname": "[公开版已隐去]",
+            "nickname": "SSWTLZZ",
             "message_count": 88
           },
           {
             "user_id": "user-008",
-            "nickname": "[公开版已隐去]",
+            "nickname": "UDRA🐳HYA",
             "message_count": 86
           },
           {
             "user_id": "user-009",
-            "nickname": "[公开版已隐去]",
+            "nickname": "盾返@正在进行深度学习",
             "message_count": 40
           },
           {
             "user_id": "user-010",
-            "nickname": "[公开版已隐去]",
+            "nickname": "MMTdd",
             "message_count": 30
           }
         ],
@@ -271,13 +257,13 @@
       {
         "topic": "音游魔性文本考据",
         "contributors": [
-          "user-005",
-          "user-002",
-          "user-003",
-          "user-004",
-          "user-007"
+          "澄净羽之颂",
+          "亚卡莱特ᅠ⁧呃呜喵⁧‭",
+          "👆ミスタ",
+          "🏗隰辰煦🏗",
+          "SSWTLZZ"
         ],
-        "detail": "[公开版已隐去]",
+        "detail": "深夜 [user-005] 发出一长串以努努呢呢开头的乱码文本并进行考据，引发群友好奇。随后 [user-002] 查明并科普了前因后果，指出这是B站某音频可视化视频简介里UP主随手打的凑字数文本，后来在Phigros、Arcaea等音游圈子里广为流传并成为经典烂梗。大家一致觉得这种乱打出来的文字非常有音游曲空耳歌词的既视感，随后开启了一波拟声词模仿。",
         "contributor_ids": [
           "user-005",
           "user-002",
@@ -289,13 +275,13 @@
       {
         "topic": "金鱼品种与畸形审美",
         "contributors": [
-          "user-004",
-          "user-005",
-          "user-003",
-          "user-001",
-          "user-007"
+          "🏗隰辰煦🏗",
+          "澄净羽之颂",
+          "👆ミスタ",
+          "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）",
+          "SSWTLZZ"
         ],
-        "detail": "[公开版已隐去]",
+        "detail": "话题由 [user-004] 询问某款金鱼的品种展开，与 [user-005] 深入讨论了兰寿、泰狮和鎏金等金鱼品种。两人吐槽如今国内金鱼圈审美过度兰寿化，一味追求把鱼养得像肥猪一样，甚至通过基因选育把背鳍改没了。其中 [user-004] 科普了由于金鱼被高度爆改导致体质极差，必须用裸缸配大过滤饲养，否则极易被水草划伤感染。最后 [user-005] 分享了猎奇的金鱼汤视频，大家感慨金鱼活着可爱但死后却极其恶心。",
         "contributor_ids": [
           "user-004",
           "user-005",
@@ -307,13 +293,13 @@
       {
         "topic": "重生2020年的设想",
         "contributors": [
-          "user-003",
-          "user-004",
-          "user-005",
-          "user-002",
-          "user-006"
+          "👆ミスタ",
+          "🏗隰辰煦🏗",
+          "澄净羽之颂",
+          "亚卡莱特ᅠ⁧呃呜喵⁧‭",
+          "ai.👩▽🥩🕷️、🌞😌🍎🍏🪨🌳🐦🪈"
         ],
-        "detail": "[公开版已隐去]",
+        "detail": "因聊到疫情与口罩，[user-003] 突发奇想假设大家一觉醒来重回2020年大一上网课的时期，引发全群共鸣。关于重生的后果，[user-004] 和 [user-002] 坚决抗拒重新经历高考，并且觉得回到没有成熟AI的年代会很绝望，但大家随后回忆起当年就已经有彩云小梦可以玩了。而在正面展望上，[user-003] 认为可以趁机囤显卡发财，或者和 [user-005] 一样在怪物猎人世界的鼎盛时期当个快乐的世界玩家。",
         "contributor_ids": [
           "user-003",
           "user-004",
@@ -325,13 +311,13 @@
       {
         "topic": "闲鱼奇葩商品与盗图",
         "contributors": [
-          "user-004",
-          "user-005",
-          "user-003",
-          "user-007",
-          "user-008"
+          "🏗隰辰煦🏗",
+          "澄净羽之颂",
+          "👆ミスタ",
+          "SSWTLZZ",
+          "UDRA🐳HYA"
         ],
-        "detail": "[公开版已隐去]",
+        "detail": "大家在深夜刷闲鱼时发现了大量令人捧腹的商品。先是 [user-004] 和 [user-005] 嘲笑了用AI生成UI且满是错别字的怪物猎人奇葩配装商品。紧接着 [user-007] 提议搜索MC的齿轮盛宴整合包，结果 [user-004] 震惊地发现无良二道贩子不仅倒卖免费包，居然直接盗用了他们群友自己服务器的大厅合照当商品封面，甚至把图中两个人P掉了，诡异又搞笑的操作让众人直呼成为了互联网幽灵。最后话题在刷到各种肉兔领养并探讨兔肉像鸭架的吃法中结束。",
         "contributor_ids": [
           "user-004",
           "user-005",
@@ -343,13 +329,13 @@
       {
         "topic": "尖塔2等游戏的设计评价",
         "contributors": [
-          "user-003",
-          "user-005",
-          "user-004",
-          "user-008",
-          "user-006"
+          "👆ミスタ",
+          "澄净羽之颂",
+          "🏗隰辰煦🏗",
+          "UDRA🐳HYA",
+          "ai.👩▽🥩🕷️、🌞😌🍎🍏🪨🌳🐦🪈"
         ],
-        "detail": "[公开版已隐去]",
+        "detail": "围绕杀戮尖塔2的测试表现，[user-005] 和 [user-003] 称赞了二代大幅进化的美术与动画，并结合以撒的结合探讨了肉鸽游戏的平衡性。大家达成共识，认为单机游戏只要通过堆料让内容足够丰富，玩家就不会再苛求绝对的数值平衡。随后 [user-001] 求推荐打折游戏，[user-004] 极力推荐深海迷航一代但劝退二代，[user-008] 也补充吐槽二代连杀鱼都不允许且存在穿模问题，大家一致怀念一代当年带来的震撼感，并认可UP主籽岷和王老菊对推广这两款游戏的巨大贡献。",
         "contributor_ids": [
           "user-003",
           "user-005",
@@ -365,7 +351,7 @@
         "message_count": 359,
         "char_count": 3053,
         "emoji_count": 12,
-        "nickname": "[公开版已隐去]",
+        "nickname": "澄净羽之颂",
         "hours": {
           "0": 31,
           "1": 158,
@@ -389,7 +375,7 @@
         "message_count": 210,
         "char_count": 6326,
         "emoji_count": 4,
-        "nickname": "[公开版已隐去]",
+        "nickname": "亚卡莱特ᅠ⁧呃呜喵⁧‭",
         "hours": {
           "0": 21,
           "1": 13,
@@ -413,7 +399,7 @@
         "message_count": 496,
         "char_count": 4334,
         "emoji_count": 23,
-        "nickname": "[公开版已隐去]",
+        "nickname": "🏗隰辰煦🏗",
         "hours": {
           "0": 24,
           "1": 156,
@@ -439,7 +425,7 @@
         "message_count": 258,
         "char_count": 2496,
         "emoji_count": 6,
-        "nickname": "[公开版已隐去]",
+        "nickname": "👆ミスタ",
         "hours": {
           "0": 15,
           "1": 65,
@@ -462,7 +448,7 @@
         "message_count": 193,
         "char_count": 1762,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）",
         "hours": {
           "0": 9,
           "1": 25,
@@ -486,7 +472,7 @@
         "message_count": 88,
         "char_count": 933,
         "emoji_count": 3,
-        "nickname": "[公开版已隐去]",
+        "nickname": "SSWTLZZ",
         "hours": {
           "0": 11,
           "1": 34,
@@ -506,7 +492,7 @@
         "message_count": 119,
         "char_count": 895,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "ai.👩▽🥩🕷️、🌞😌🍎🍏🪨🌳🐦🪈",
         "hours": {
           "0": 3,
           "1": 28,
@@ -528,7 +514,7 @@
         "message_count": 86,
         "char_count": 433,
         "emoji_count": 8,
-        "nickname": "[公开版已隐去]",
+        "nickname": "UDRA🐳HYA",
         "hours": {
           "0": 1,
           "1": 5,
@@ -546,7 +532,7 @@
         "message_count": 40,
         "char_count": 235,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "盾返@正在进行深度学习",
         "hours": {
           "1": 19,
           "10": 3,
@@ -562,7 +548,7 @@
         "message_count": 26,
         "char_count": 270,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "世界的尽头",
         "hours": {
           "11": 7,
           "13": 2,
@@ -579,7 +565,7 @@
         "message_count": 5,
         "char_count": 43,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "🧚‍♀️妖精🧚",
         "hours": {
           "12": 2,
           "14": 1,
@@ -591,7 +577,7 @@
         "message_count": 5,
         "char_count": 6,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "幻想超级淫趴物语花园世界冰室",
         "hours": {
           "12": 1,
           "13": 3,
@@ -603,7 +589,7 @@
         "message_count": 1,
         "char_count": 5,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "六硝基六氮杂异伍兹烷粉聚醚醚酮聚苯并咪唑",
         "hours": {
           "16": 1
         },
@@ -613,7 +599,7 @@
         "message_count": 30,
         "char_count": 224,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "MMTdd",
         "hours": {
           "16": 29,
           "21": 1
@@ -624,7 +610,7 @@
         "message_count": 2,
         "char_count": 13,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "彰吉吉🥦",
         "hours": {
           "19": 1,
           "20": 1
@@ -633,41 +619,41 @@
       }
     },
     "chat_quality_review": {
-      "title": "[公开版已隐去]",
-      "subtitle": "[公开版已隐去]",
+      "title": "赛博暗网巡礼与深夜脑电波共振",
+      "subtitle": "从音游乱码考据到闲鱼倒狗受害者联盟的奇幻漂流",
       "dimensions": [
         {
           "name": "亚文化考据",
           "percentage": 30.0,
-          "comment": "[公开版已隐去]",
+          "comment": "半夜不睡觉全员化身赛博考古学家，对着一段“努!!努!!!!呢呢呢呢”的音游圈上古脸滚键盘乱码进行逐帧学术研判。不仅召唤AI强行生成硬核B站AV号出处，还顺带调戏绘圈AI要求画“梅莉变Sans发射新干线审判拿刀莲子”以及“穿方舟衣服的鱼”，你们的XP系统和脑回路真的很难被人类现有的医学解释。",
           "color": "#607d8b"
         },
         {
           "name": "神奇生物品鉴",
           "percentage": 25.0,
-          "comment": "[公开版已隐去]",
+          "comment": "话题丝滑得像涂了润滑油，一秒从MC主播籽岷滑跪到观赏鱼选育批判大会。对着没有背鳍、胖成阿胶的兰寿和泰狮指点江山，甚至发散出“绿头苍蝇配色金鱼”的邪典构想。紧接着无缝衔接到“吃兔肉到底会不会能量亏损”的贝爷级荒野求生探讨，只能说还好动物保护协会没潜伏在本群。",
           "color": "#2196f3"
         },
         {
           "name": "赛博暗网巡礼",
           "percentage": 25.0,
-          "comment": "[公开版已隐去]",
+          "comment": "把闲鱼当暗网刷也是没谁了。从18块钱纯纯智商税的怪猎抽象配装、1块钱的神秘“兔”，一路刷到盗用群友MC服务器建筑截图卖钱的整合包二道贩子。最赛博恐怖的是，无良倒狗居然把原图里群友的角色给P没了，只留下你们亲手放下的马桶在小学生电脑里永世流传，建议直接申报年度最佳模拟恐怖。",
           "color": "#f44336"
         },
         {
           "name": "游戏基建日常",
           "percentage": 12.0,
-          "comment": "[公开版已隐去]",
+          "comment": "白天的生产力全用在游戏里搞科研了。一边在MC里排查Xaero地图卡顿、用灵魂沙气泡柱手搓“灯眼鱼跃出水面的生态奇观”，还要像报菜名一样背诵格雷科技里那八百种盛装不同废液的瓶子；另一边还要操心《终末地》里肉身抗子弹的管理员，怀疑佩丽卡是不是想谋权篡位。建议游戏厂商直接按小时给你们结策划费。",
           "color": "#e91e63"
         },
         {
           "name": "幻想时间重开",
           "percentage": 8.0,
-          "comment": "[公开版已隐去]",
+          "comment": "深夜玉玉症发作开启“重回2020”大型白日梦现场。有人的梦想是囤显卡请大伙吃肯德基，有人的梦想是带着100刀的AI订阅回去当超级做题家，而最重量级的群友则打算保留物品带着假阳具穿越回去给爸妈一个大逼兜级别的震撼。鉴于全员对二次高考的PTSD，这波重生计划可以说是胎死腹中。",
           "color": "#ff9800"
         }
       ],
-      "summary": "[公开版已隐去]"
+      "summary": "白天在方块世界里搞硬核工业基建，半夜在闲鱼暗网里看倒狗偷自己建的马桶，这群人的精神状态领先人类文明至少三百年。"
     }
   }
 }

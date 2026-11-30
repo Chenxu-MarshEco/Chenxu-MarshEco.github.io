@@ -10,54 +10,8 @@
     "structured_user_ids": "per-export placeholders",
     "raw_chat_included": false,
     "internal_prompts_included": false,
-    "free_text_review_required": false,
-    "redactions": [
-      "user_analysis.user-010.nickname",
-      "user_analysis.user-008.nickname",
-      "user_analysis.user-006.nickname",
-      "user_analysis.user-003.nickname",
-      "user_analysis.user-009.nickname",
-      "user_analysis.user-007.nickname",
-      "user_analysis.user-004.nickname",
-      "user_analysis.user-001.nickname",
-      "user_analysis.user-013.nickname",
-      "user_analysis.user-005.nickname",
-      "user_analysis.user-012.nickname",
-      "user_analysis.user-014.nickname",
-      "user_analysis.user-002.nickname",
-      "user_analysis.user-011.nickname",
-      "user_analysis.user-015.nickname",
-      "user_analysis.user-016.nickname",
-      "statistics.activity_visualization.user_activity_ranking.0.nickname",
-      "statistics.activity_visualization.user_activity_ranking.1.nickname",
-      "statistics.activity_visualization.user_activity_ranking.2.nickname",
-      "statistics.activity_visualization.user_activity_ranking.3.nickname",
-      "statistics.activity_visualization.user_activity_ranking.4.nickname",
-      "statistics.activity_visualization.user_activity_ranking.5.nickname",
-      "statistics.activity_visualization.user_activity_ranking.6.nickname",
-      "statistics.activity_visualization.user_activity_ranking.7.nickname",
-      "statistics.activity_visualization.user_activity_ranking.8.nickname",
-      "statistics.activity_visualization.user_activity_ranking.9.nickname",
-      "topics.0.contributors",
-      "topics.0.detail",
-      "topics.1.contributors",
-      "topics.1.detail",
-      "topics.2.contributors",
-      "topics.2.detail",
-      "topics.3.contributors",
-      "topics.3.detail",
-      "topics.4.contributors",
-      "topics.4.detail",
-      "chat_quality_review.title",
-      "chat_quality_review.subtitle",
-      "chat_quality_review.summary",
-      "chat_quality_review.dimensions.0.comment",
-      "chat_quality_review.dimensions.1.comment",
-      "chat_quality_review.dimensions.2.comment",
-      "chat_quality_review.dimensions.3.comment",
-      "chat_quality_review.dimensions.4.comment",
-      "statistics.golden_quotes (omitted from public archive)"
-    ]
+    "free_text_review_required": true,
+    "redactions": []
   },
   "analysis_result": {
     "statistics": {
@@ -65,7 +19,38 @@
       "total_characters": 20406,
       "participant_count": 16,
       "most_active_period": "00:00-01:00",
-      "golden_quotes": [],
+      "golden_quotes": [
+        {
+          "content": "你们都看到她的那个视频了吗？她来月经的时候，然后她用死老鼠自慰，之后还舔了上面所有的血……？",
+          "sender": "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）",
+          "reason": "极度炸裂且重口味的猎奇发言。在群友正常讨论游戏皮肤时突然毫无征兆地空降，将生理期、动物尸体与性行为强行组合，精神污染指数直接拉满，瞬间把 [user-005] 吓到大呼「卧槽别跳脸」，冲击力冠绝全场。",
+          "user_id": "user-001"
+        },
+        {
+          "content": "1～3头身的吉祥物角色的小便，我完全愿意喝。肯定对健康也有好处。",
+          "sender": "🧚‍♀️妖精🧚",
+          "reason": "颠覆人类底线的神人级恋物癖宣言。不仅对低头身吉祥物产生了极其小众的排泄物渴望，甚至一本正经地推导出了「对健康有好处」的反常识养生结论，冷静的语气与逆天的诉求形成了强烈的荒诞反差。",
+          "user_id": "user-002"
+        },
+        {
+          "content": "全人类都在品味蒋介石的洗鸟水",
+          "sender": "亚卡莱特ᅠ⁧呃呜喵⁧‭",
+          "reason": "极具画面感的荒诞水循环脑洞。紧接在 [user-001] 提出「蒋介石裸泳给人类带来了灾难」之后，用极其粗俗却无法反驳的物理扩散逻辑将历史人物与全人类的饮用水强行绑定，造成全方位的心理生理双重不适。",
+          "user_id": "user-003"
+        },
+        {
+          "content": "“说吧，宝贝，你的癖好是什么”\n\n我对城市绿化有癖好，选用适应当地气候和城市空间的树种。人行道要无障碍，通行宽度至少1.2米，设有设施带、通行带，铺设盲道，路面平整。",
+          "sender": "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）",
+          "reason": "教科书级别的反差感与一本正经胡说八道。以极具性暗示的调情语境开篇，却在下一秒无缝切换到市政工程与城市规划建设标准，用最严谨的1.2米盲道规范消解了擦边氛围，脑回路极其清奇。",
+          "user_id": "user-001"
+        },
+        {
+          "content": "你好，雇佣兵。\n你已经在这片地方闯出点名堂了。我有份差事可以考虑给你。\n去帮我找一些……贫乳女人的图片。比旺仔小馒头还小的那种，清楚点的，别给我整些糊得看不清的垃圾。\n能办成的话，我会给你相应的回报。明白了吗？去吧\n\n上交五份贫乳照片（0/5）",
+          "sender": "MMTdd",
+          "reason": "把严肃的硬核废土RPG任务发布体与直白的性癖索取完美融合。「比旺仔小馒头还小」的夸张类比极具视觉冲击力，最后附带的任务进度条更是将这种一本正经的发情行为推向了赛博行为艺术的高度。",
+          "user_id": "user-004"
+        }
+      ],
       "emoji_count": 72,
       "emoji_statistics": {
         "face_count": 72,
@@ -118,52 +103,52 @@
         "user_activity_ranking": [
           {
             "user_id": "user-005",
-            "nickname": "[公开版已隐去]",
+            "nickname": "🏗隰辰煦🏗",
             "message_count": 450
           },
           {
             "user_id": "user-003",
-            "nickname": "[公开版已隐去]",
+            "nickname": "亚卡莱特ᅠ⁧呃呜喵⁧‭",
             "message_count": 264
           },
           {
             "user_id": "user-001",
-            "nickname": "[公开版已隐去]",
+            "nickname": "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）",
             "message_count": 231
           },
           {
             "user_id": "user-006",
-            "nickname": "[公开版已隐去]",
+            "nickname": "澄净羽之颂",
             "message_count": 180
           },
           {
             "user_id": "user-007",
-            "nickname": "[公开版已隐去]",
+            "nickname": "👆ミスタ",
             "message_count": 112
           },
           {
             "user_id": "user-008",
-            "nickname": "[公开版已隐去]",
+            "nickname": "ai.👩▽🥩🕷️、🌞😌🍎🍏🪨🌳🐦🪈",
             "message_count": 105
           },
           {
             "user_id": "user-009",
-            "nickname": "[公开版已隐去]",
+            "nickname": "SSWTLZZ",
             "message_count": 86
           },
           {
             "user_id": "user-010",
-            "nickname": "[公开版已隐去]",
+            "nickname": "盾返with森林的香气",
             "message_count": 39
           },
           {
             "user_id": "user-011",
-            "nickname": "[公开版已隐去]",
+            "nickname": "世界的尽头",
             "message_count": 38
           },
           {
             "user_id": "user-012",
-            "nickname": "[公开版已隐去]",
+            "nickname": "UDRA🐳HYA",
             "message_count": 33
           }
         ],
@@ -275,12 +260,12 @@
       {
         "topic": "MC地图与划区模组测试",
         "contributors": [
-          "user-005",
-          "user-003",
-          "user-009",
-          "user-008"
+          "🏗隰辰煦🏗",
+          "亚卡莱特ᅠ⁧呃呜喵⁧‭",
+          "SSWTLZZ",
+          "ai.👩▽🥩🕷️、🌞😌🍎🍏🪨🌳🐦🪈"
         ],
-        "detail": "[公开版已隐去]",
+        "detail": "上午 [user-003] 推荐了一款可与Xaero共存的客户端地图模组Diorama，[user-005] 表示对AI制作的行政区划模组也很感兴趣并尝试安装。下午 [user-005] 实测该划区模组时发现严重卡顿，经排查日志确认是模组将矢量区划逐帧重绘到地图上导致渲染开销过大并爆内存。随后在 [user-009] 的建议下，[user-005] 放弃了该客户端模组，转而在服务器端借助AI配置BlueMap的网页可视化及正射俯视图渲染功能，最终成功解决了区域绘制与展示的问题。",
         "contributor_ids": [
           "user-005",
           "user-003",
@@ -291,12 +276,12 @@
       {
         "topic": "崩铁流水课与数值膨胀",
         "contributors": [
-          "user-005",
-          "user-001",
-          "user-006",
-          "user-009"
+          "🏗隰辰煦🏗",
+          "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）",
+          "澄净羽之颂",
+          "SSWTLZZ"
         ],
-        "detail": "[公开版已隐去]",
+        "detail": "[user-001] 吐槽自己的Python课竟然在做《崩坏：星穹铁道》的流水可视化分析，且授课老师在课堂上提问为何特定两个版本的流水显著高于其他版本，并自曝每个版本都有抽卡。对此 [user-005] 指出这是官方营造主推角色的结果，并深入分析了米哈游的商业模式与数值膨胀现象，指出后续版本角色普遍存在零命机制残缺、需高命座才能正常游玩的情况，导致老角色迅速贬值，玩家只能被迫集中资源抽取主推角色。",
         "contributor_ids": [
           "user-005",
           "user-001",
@@ -307,11 +292,11 @@
       {
         "topic": "废都物语重制与JRPG",
         "contributors": [
-          "user-007",
-          "user-008",
-          "user-001"
+          "👆ミスタ",
+          "ai.👩▽🥩🕷️、🌞😌🍎🍏🪨🌳🐦🪈",
+          "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）"
         ],
-        "detail": "[公开版已隐去]",
+        "detail": "[user-007] 提及经典游戏《废都物语》的重制版已经开发了三四年，近期因进度过于缓慢且前期画饼太大而遭到玩家炎上，制作组不得不出面回应并表示将邀请原作者枯草章吉加笔。[user-007] 认为原版已经足够完美，玩家其实只期待高清化。话题随后延伸至JRPG品类，[user-001] 表示自己已完全玩不下去JRPG，[user-007] 与 [user-008] 则就JRPG剧情中普遍存在的御都合主义展开了讨论与科普。",
         "contributor_ids": [
           "user-007",
           "user-008",
@@ -321,13 +306,13 @@
       {
         "topic": "明日方舟与终末地玩法",
         "contributors": [
-          "user-005",
-          "user-006",
-          "user-001",
-          "user-011",
-          "user-012"
+          "🏗隰辰煦🏗",
+          "澄净羽之颂",
+          "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）",
+          "世界的尽头",
+          "UDRA🐳HYA"
         ],
-        "detail": "[公开版已隐去]",
+        "detail": "群友围绕《明日方舟》及《终末地》展开多轮讨论。上午 [user-005] 与 [user-001] 讨论了方舟新公布的五星干员分支机制及影法师绘制的立绘；中午 [user-005] 与 [user-006] 探讨了《终末地》即将推出的破碎协议肉鸽玩法，[user-005] 认为3D动作游戏难以做出深度的策略性，担忧其最终会变成类似货币战争的凑盟约与单纯的数值比拼；晚间 [user-005] 还分享了自己在《终末地》中为防止息壤爆仓导致停电，将多余息壤制成溶液排入河中的产线处理经验。",
         "contributor_ids": [
           "user-005",
           "user-006",
@@ -339,13 +324,13 @@
       {
         "topic": "工业水果香精与鸭货美食品鉴",
         "contributors": [
-          "user-005",
-          "user-003",
-          "user-001",
-          "user-006",
-          "user-011"
+          "🏗隰辰煦🏗",
+          "亚卡莱特ᅠ⁧呃呜喵⁧‭",
+          "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）",
+          "澄净羽之颂",
+          "世界的尽头"
         ],
-        "detail": "[公开版已隐去]",
+        "detail": "傍晚 [user-001] 纠结饮用真露的口味并吐槽青葡萄味过于工业化，引发群友对工业香精风味的讨论。[user-005] 表示极度喜爱饮料中的工业苹果味以及果冻里的工业草莓味，[user-011] 则科普了工业草莓味之所以扁平甜腻，是因为香精只提取了数十种关键香气物质且拉高了甜度。随后 [user-005] 分享了晚餐的高端鸭舌，与 [user-006]、[user-003]、[user-001] 讨论了吃鸭头的技巧以及袋装零食鸭舌在全国的普及情况。",
         "contributor_ids": [
           "user-005",
           "user-003",
@@ -361,7 +346,7 @@
         "message_count": 39,
         "char_count": 1097,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "盾返with森林的香气",
         "hours": {
           "23": 9,
           "0": 13,
@@ -378,7 +363,7 @@
         "message_count": 105,
         "char_count": 954,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "ai.👩▽🥩🕷️、🌞😌🍎🍏🪨🌳🐦🪈",
         "hours": {
           "23": 18,
           "0": 35,
@@ -399,7 +384,7 @@
         "message_count": 180,
         "char_count": 1046,
         "emoji_count": 16,
-        "nickname": "[公开版已隐去]",
+        "nickname": "澄净羽之颂",
         "hours": {
           "23": 22,
           "0": 18,
@@ -422,7 +407,7 @@
         "message_count": 264,
         "char_count": 6712,
         "emoji_count": 29,
-        "nickname": "[公开版已隐去]",
+        "nickname": "亚卡莱特ᅠ⁧呃呜喵⁧‭",
         "hours": {
           "23": 15,
           "0": 19,
@@ -448,7 +433,7 @@
         "message_count": 86,
         "char_count": 1940,
         "emoji_count": 4,
-        "nickname": "[公开版已隐去]",
+        "nickname": "SSWTLZZ",
         "hours": {
           "23": 3,
           "9": 11,
@@ -470,7 +455,7 @@
         "message_count": 112,
         "char_count": 953,
         "emoji_count": 2,
-        "nickname": "[公开版已隐去]",
+        "nickname": "👆ミスタ",
         "hours": {
           "23": 16,
           "0": 46,
@@ -488,7 +473,7 @@
         "message_count": 31,
         "char_count": 276,
         "emoji_count": 1,
-        "nickname": "[公开版已隐去]",
+        "nickname": "MMTdd",
         "hours": {
           "23": 5,
           "0": 3,
@@ -507,7 +492,7 @@
         "message_count": 231,
         "char_count": 2367,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）",
         "hours": {
           "23": 8,
           "0": 24,
@@ -533,7 +518,7 @@
         "message_count": 2,
         "char_count": 5,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "彰吉吉🥦",
         "hours": {
           "23": 1,
           "12": 1
@@ -544,7 +529,7 @@
         "message_count": 450,
         "char_count": 4077,
         "emoji_count": 14,
-        "nickname": "[公开版已隐去]",
+        "nickname": "🏗隰辰煦🏗",
         "hours": {
           "23": 9,
           "0": 45,
@@ -571,7 +556,7 @@
         "message_count": 33,
         "char_count": 196,
         "emoji_count": 3,
-        "nickname": "[公开版已隐去]",
+        "nickname": "UDRA🐳HYA",
         "hours": {
           "23": 4,
           "0": 1,
@@ -587,7 +572,7 @@
         "message_count": 5,
         "char_count": 11,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "幻想超级淫趴物语花园世界冰室",
         "hours": {
           "1": 3,
           "17": 1,
@@ -599,7 +584,7 @@
         "message_count": 4,
         "char_count": 204,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "🧚‍♀️妖精🧚",
         "hours": {
           "1": 1,
           "12": 2,
@@ -611,7 +596,7 @@
         "message_count": 38,
         "char_count": 528,
         "emoji_count": 3,
-        "nickname": "[公开版已隐去]",
+        "nickname": "世界的尽头",
         "hours": {
           "10": 2,
           "11": 5,
@@ -629,7 +614,7 @@
         "message_count": 3,
         "char_count": 40,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "弾幕狂蒐家の妄執",
         "hours": {
           "14": 3
         },
@@ -639,7 +624,7 @@
         "message_count": 2,
         "char_count": 0,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "六硝基六氮杂异伍兹烷粉聚醚醚酮聚苯并咪唑",
         "hours": {
           "18": 1,
           "22": 1
@@ -648,41 +633,41 @@
       }
     },
     "chat_quality_review": {
-      "title": "[公开版已隐去]",
-      "subtitle": "[公开版已隐去]",
+      "title": "赛博精神病与电子宠物日常",
+      "subtitle": "从电磁感应做爱发电到北大崩铁主推论的学术闭环",
       "dimensions": [
         {
           "name": "电子游戏品鉴",
           "percentage": 35.0,
-          "comment": "[公开版已隐去]",
+          "comment": "成分复杂到令人发指，上一秒还在悲叹《废都物语》重制版画大饼、试图搞东方联机弹幕，下一秒就被北大Python课研究《崩铁》流水并实锤“主推论”给整不会了。甚至还要操心《终末地》的肉鸽是不是数值对对碰，你们二游婆罗门和车万老害的精力是真的旺盛。",
           "color": "#607d8b"
         },
         {
           "name": "逆天暴言发癫",
           "percentage": 25.0,
-          "comment": "[公开版已隐去]",
+          "comment": "本群的精神状态已经彻底遥遥领先。开局就是“小穴放线圈鸡巴埋磁铁”的楞次定律新能源开发，中途穿插着死老鼠月经猎奇视频、吉祥物尿液品鉴、以及用肩膀窝放屁的特异功能。建议直接把群聊记录打包发给精神科主任，够写三篇SCI了。",
           "color": "#2196f3"
         },
         {
           "name": "技术与模组折腾",
           "percentage": 20.0,
-          "comment": "[公开版已隐去]",
+          "comment": "主打一个赛博包工头精神。一边吐槽中转站402余额不足、白嫖群友的GPT被拒客，一边往MC服务器里狂塞DeepSeek写的半吊子地图行政区划Mod导致内存爆炸。连怎么重启Java服务端都要精确到“双击run.bat”，保姆级运维令人落泪，顺便强烈谴责用Comic Sans当IDE字体的反人类行为！",
           "color": "#f44336"
         },
         {
           "name": "饮食与生理播报",
           "percentage": 12.0,
-          "comment": "[公开版已隐去]",
+          "comment": "群友的消化系统全程直播中：有人深夜便秘拉不出屎求加油，有人把包忘在麦当劳，有人就着日本新闻在胃里养了19只多足浩子。下午更是开启了“工业香精苹果味vs真苹果”的哲学辩论，以及用筷子吃完整鸭头的“口技”炫耀，看得人食欲和san值双双清零。",
           "color": "#e91e63"
         },
         {
           "name": "跨界学术整活",
           "percentage": 8.0,
-          "comment": "[公开版已隐去]",
+          "comment": "知识以一种极其卑鄙的方式进入了大脑。从把《蒋介石日记》喂给AI炼成“蒋介石.skill”，到研究柏青哥与国产MMO融合的“极致视觉噪音”Prompt，再到一本正经地科普为什么秃顶叫“谢顶”。你们搞抽象的底层逻辑居然是文化人，这最让人害怕。",
           "color": "#ff9800"
         }
       ],
-      "summary": "[公开版已隐去]"
+      "summary": "在赛博精神病院里，有人在用电磁感应发电，有人在用AI赛博招魂蒋介石，而有人只是单纯地拉不出屎。"
     }
   }
 }

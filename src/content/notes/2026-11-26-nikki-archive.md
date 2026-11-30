@@ -21,4 +21,4 @@ calendar: true
 
 ![2026-11-26 群聊漫画](/img/uploads/2026-11-26-01nikki-archive-comic.png)
 
-[群总结 JSON（公开脱敏版）](/data/group-summaries/2026-11-26-group_燃儿求开组_20261126_230000_ab98510e07cd.json)
+[群总结 JSON](/data/group-summaries/2026-11-26-group_燃儿求开组_20261126_230000_ab98510e07cd.json)

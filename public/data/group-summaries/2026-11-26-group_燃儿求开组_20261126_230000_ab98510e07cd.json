@@ -10,54 +10,8 @@
     "structured_user_ids": "per-export placeholders",
     "raw_chat_included": false,
     "internal_prompts_included": false,
-    "free_text_review_required": false,
-    "redactions": [
-      "user_analysis.user-005.nickname",
-      "user_analysis.user-003.nickname",
-      "user_analysis.user-004.nickname",
-      "user_analysis.user-013.nickname",
-      "user_analysis.user-006.nickname",
-      "user_analysis.user-009.nickname",
-      "user_analysis.user-007.nickname",
-      "user_analysis.user-002.nickname",
-      "user_analysis.user-008.nickname",
-      "user_analysis.user-001.nickname",
-      "user_analysis.user-011.nickname",
-      "user_analysis.user-014.nickname",
-      "user_analysis.user-010.nickname",
-      "user_analysis.user-012.nickname",
-      "user_analysis.user-015.nickname",
-      "user_analysis.user-016.nickname",
-      "statistics.activity_visualization.user_activity_ranking.0.nickname",
-      "statistics.activity_visualization.user_activity_ranking.1.nickname",
-      "statistics.activity_visualization.user_activity_ranking.2.nickname",
-      "statistics.activity_visualization.user_activity_ranking.3.nickname",
-      "statistics.activity_visualization.user_activity_ranking.4.nickname",
-      "statistics.activity_visualization.user_activity_ranking.5.nickname",
-      "statistics.activity_visualization.user_activity_ranking.6.nickname",
-      "statistics.activity_visualization.user_activity_ranking.7.nickname",
-      "statistics.activity_visualization.user_activity_ranking.8.nickname",
-      "statistics.activity_visualization.user_activity_ranking.9.nickname",
-      "topics.0.contributors",
-      "topics.0.detail",
-      "topics.1.contributors",
-      "topics.1.detail",
-      "topics.2.contributors",
-      "topics.2.detail",
-      "topics.3.contributors",
-      "topics.3.detail",
-      "topics.4.contributors",
-      "topics.4.detail",
-      "chat_quality_review.title",
-      "chat_quality_review.subtitle",
-      "chat_quality_review.summary",
-      "chat_quality_review.dimensions.0.comment",
-      "chat_quality_review.dimensions.1.comment",
-      "chat_quality_review.dimensions.2.comment",
-      "chat_quality_review.dimensions.3.comment",
-      "chat_quality_review.dimensions.4.comment",
-      "statistics.golden_quotes (omitted from public archive)"
-    ]
+    "free_text_review_required": true,
+    "redactions": []
   },
   "analysis_result": {
     "statistics": {
@@ -65,7 +19,38 @@
       "total_characters": 22787,
       "participant_count": 16,
       "most_active_period": "16:00-17:00",
-      "golden_quotes": [],
+      "golden_quotes": [
+        {
+          "content": "小时候晚上无聊拿扎带吧鸡鸡绑住了发现自己解不开 我就着急了哭着找我妈 我妈看我光着腚露着小鸡鸡绑着扎带就懵了 问我是不是傻逼 我带着哭腔说 妈妈扎带解不下来了我好疼 我妈就帮我解开 我妈解扎带的过程中 \n我就起反应了 我妈越解我越硬 扎带就越紧 \n勒的鸡鸡都不供血了 解开的时候都勒出印了",
+          "sender": "盾返with森林的香气",
+          "reason": "逆天指数拉满的自爆级神人发言。将童年抽象行为、母子尴尬互动以及极度危险又难以启齿的生理反应结合在一起，形成死循环般的物理与心理双重折磨，画面感极其窒息且极具冲击力。",
+          "user_id": "user-001"
+        },
+        {
+          "content": "在小穴里放个线圈，在鸡巴里埋根磁铁棒，做爱的时候不就能发电了吗？",
+          "sender": "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）",
+          "reason": "极具颠覆性的赛博朋克级发情脑洞。在群友正常讨论游戏时突然插入，把神圣的电磁感应定律与活塞运动强行结合，随后还与 [user-006] 衍生出了“切割子宫”和“来拒去留”的楞次定律学术讨论，堪称人体新能源开发鬼才。",
+          "user_id": "user-002"
+        },
+        {
+          "content": "哎呀，我看BL是为了看鸡巴和胸部的啊，这些王八蛋把鸡巴全都遮住了，我他妈的看不着鸡巴啊！他妈的，看不到gay的鸡巴！真他妈气人，真的给我看鸡巴啊！让我看点鸡巴啊，他妈的，花钱看的，为什么外国人能看鸡巴，我却得看假装鸡巴的审查版？我想看鸡巴，操！",
+          "sender": "盾返with森林的香气",
+          "reason": "极其纯粹、毫无掩饰的性压抑狂怒。在短短几句话里高密度轰炸核心诉求，把面对R18圣光打码时的破防演绎得淋漓尽致，情绪冲击力极强，震耳欲聋。",
+          "user_id": "user-001"
+        },
+        {
+          "content": "我的阴道绽放出了 E.G.O！多么扭曲的画面啊",
+          "sender": "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）",
+          "reason": "突破语境的清奇思路。在大家平淡讨论鸭货吃哪个部位时，突然冒出一句将二次元游戏《边狱巴士》核心概念（E.G.O觉醒与扭曲）与生殖器强行缝合的怪话，抽象程度和画面冲击力令人大脑宕机。",
+          "user_id": "user-002"
+        },
+        {
+          "content": "公元2007年冬，杨冬墓前。\n在《黑暗森林》原著里，叶文洁向罗辑传授了“生存是文明的第一需要”与“物质总量不变”两条公理，引出了暴露星球坐标即遭毁灭的黑暗森林法则。\n但如果在这个宇宙里，叶文洁当年之所以痛下决心按下红岸发射键，是因为所有人都知道她父亲叫叶哲泰，而宇宙社会学真正的两条底牌其实是——\n第一，体面与尊严是所有高等文明的第一需要；\n第二，无论科技发展到何种高度，任何文明执政官父母在户籍底档里的真名，都带着无法洗刷的土味！一旦父母真名被全银河系广播、引来全旋臂明知故问的公开点名，该文明就会在极度的羞愤中迎来彻底的社会性死亡，连夜用低光速黑域把自己焊死在家里再也不敢出门！\n当罗辑对50光年外的187J3X1发出那句“请问一八七·建国是谁啊”，面对听证会上“根本没有这样的广播”的质疑冷冷回以“你只是怕了”；\n当187J3X1羞愤自闭，而罗辑与大史在雨夜墓地握紧3614枚油膜氢弹，对着三体元首缓缓念出从审判日号底层代码里扒出来的那两个名字——“三建国”与“半翠花”……",
+          "sender": "🏗隰辰煦🏗",
+          "reason": "一本正经胡说八道的巅峰之作。用极其宏大、严肃的《三体》原著文风，构建了一个靠“广播父母土味真名”来实现宇宙威慑的社死黑暗森林法则，“三建国”与“半翠花”的结尾反差感直接拉满。",
+          "user_id": "user-003"
+        }
+      ],
       "emoji_count": 116,
       "emoji_statistics": {
         "face_count": 116,
@@ -121,52 +106,52 @@
         "user_activity_ranking": [
           {
             "user_id": "user-003",
-            "nickname": "[公开版已隐去]",
+            "nickname": "🏗隰辰煦🏗",
             "message_count": 402
           },
           {
             "user_id": "user-004",
-            "nickname": "[公开版已隐去]",
+            "nickname": "澄净羽之颂",
             "message_count": 328
           },
           {
             "user_id": "user-002",
-            "nickname": "[公开版已隐去]",
+            "nickname": "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）",
             "message_count": 216
           },
           {
             "user_id": "user-005",
-            "nickname": "[公开版已隐去]",
+            "nickname": "👆ミスタ",
             "message_count": 204
           },
           {
             "user_id": "user-006",
-            "nickname": "[公开版已隐去]",
+            "nickname": "亚卡莱特ᅠ⁧呃呜喵⁧‭",
             "message_count": 197
           },
           {
             "user_id": "user-001",
-            "nickname": "[公开版已隐去]",
+            "nickname": "盾返with森林的香气",
             "message_count": 124
           },
           {
             "user_id": "user-007",
-            "nickname": "[公开版已隐去]",
+            "nickname": "ai.👩▽🥩🕷️、🌞😌🍎🍏🪨🌳🐦🪈",
             "message_count": 123
           },
           {
             "user_id": "user-008",
-            "nickname": "[公开版已隐去]",
+            "nickname": "SSWTLZZ",
             "message_count": 123
           },
           {
             "user_id": "user-009",
-            "nickname": "[公开版已隐去]",
+            "nickname": "MMTdd",
             "message_count": 67
           },
           {
             "user_id": "user-010",
-            "nickname": "[公开版已隐去]",
+            "nickname": "平铃",
             "message_count": 44
           }
         ],
@@ -278,12 +263,12 @@
       {
         "topic": "东方同人音乐与关卡",
         "contributors": [
-          "user-005",
-          "user-002",
-          "user-007",
-          "user-008"
+          "👆ミスタ",
+          "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）",
+          "ai.👩▽🥩🕷️、🌞😌🍎🍏🪨🌳🐦🪈",
+          "SSWTLZZ"
         ],
-        "detail": "[公开版已隐去]",
+        "detail": "深夜时分，[user-002] 提议重温东方同人作品《催狐谭》（cht），瞬间勾起了 [user-005] 的回忆。两人深入品鉴了游戏的曲目与设计，一致认为ex道中的鼓点极具力量感，5面道中的彩色大风车设计大胆且爽快，但也吐槽了游戏的剧情对话较为薄弱以及部分路人角色设定突兀。随后 [user-007] 加入讨论并试听了终boss曲《日出观月》，表示自己更偏爱情感激越的音乐，难以体会这首慢热曲目的妙处。此外，[user-005] 和 [user-007] 还一起考据了多首英文及日文曲名的具体含义与神隐等背景设定，[user-008] 也参与回忆了当年使用影面角色制作新年回弹幕的往事。",
         "contributor_ids": [
           "user-005",
           "user-002",
@@ -294,13 +279,13 @@
       {
         "topic": "新二游机制与流水线",
         "contributors": [
-          "user-003",
-          "user-004",
-          "user-008",
-          "user-011",
-          "user-009"
+          "🏗隰辰煦🏗",
+          "澄净羽之颂",
+          "SSWTLZZ",
+          "世界的尽头",
+          "MMTdd"
         ],
-        "detail": "[公开版已隐去]",
+        "detail": "上午大家围绕多款国产二次元游戏展开了锐评。[user-003] 首先称赞了《无限大》具有纯正的中式生活气息，接着与 [user-004]、[user-011] 一起吐槽了《蓝色星原：旅谣》，大家达成共识认为其角色和宠物设计过于普通，本质仍是缺乏竞争力的原神类游戏，[user-003] 甚至觉得不如直接做3D舰娘开放世界。随后话题转向《明日方舟：终末地》与MC机械动力模组，[user-003] 和 [user-008] 详细讲解了精密构件制造中会概率产出废料（如钟）的机制，以及根据UID种子决定随机配方的硬核玩法。大家一致认为这种结合了解码器与生产器的双蓝图设计非常精妙，并探讨了终末地未来地图更新与设备保留的问题。",
         "contributor_ids": [
           "user-003",
           "user-004",
@@ -312,13 +297,13 @@
       {
         "topic": "AI模型体验与合租",
         "contributors": [
-          "user-008",
-          "user-010",
-          "user-007",
-          "user-004",
-          "user-006"
+          "SSWTLZZ",
+          "平铃",
+          "ai.👩▽🥩🕷️、🌞😌🍎🍏🪨🌳🐦🪈",
+          "澄净羽之颂",
+          "亚卡莱特ᅠ⁧呃呜喵⁧‭"
         ],
-        "detail": "[公开版已隐去]",
+        "detail": "群友们对群内的AI机器人进行了密集的识图测试，[user-010]、[user-003] 和 [user-004] 纷纷发送冷门游戏截图与改版宝可梦模型来考验AI，并惊叹于Gemini强大的检索能力。借着黑五打折的契机，[user-008] 提出想半价购买一年的Gemini Pro并组建家庭组，得到了 [user-003] 和急需AI辅助毕设的 [user-004] 的积极响应。在此过程中，[user-006]、[user-010] 与 [user-007] 深入对比了DeepSeek、GPT以及各类中转站模型（如neon、hydrogen）的开销与能力，大家普遍感叹写代码和调用工具链的API费用十分高昂，甚至开玩笑提议让AI陪打《为了吾王》或《大富翁》。",
         "contributor_ids": [
           "user-008",
           "user-010",
@@ -330,13 +315,13 @@
       {
         "topic": "常见词汇的真实词源",
         "contributors": [
-          "user-003",
-          "user-005",
-          "user-004",
-          "user-002",
-          "user-009"
+          "🏗隰辰煦🏗",
+          "👆ミスタ",
+          "澄净羽之颂",
+          "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）",
+          "MMTdd"
         ],
-        "detail": "[公开版已隐去]",
+        "detail": "傍晚的话题从饮食延伸到了日常词汇的冷知识科普。[user-003] 分享了晚餐的宁波传统小吃灰汁团，引发了 [user-005] 的好奇并主动检索了其制作工艺。紧接着，[user-002] 询问板鞋配过膝袜的穿搭，促使 [user-005] 查证并惊讶地发现“板鞋”居然是因为专供玩滑板的人穿而得名，而非单纯指平底鞋。这一发现让 [user-003] 和 [user-009] 大呼意外，[user-003] 顺势科普了“口蘑”源于张家口、“河粉”源于广州沙河镇、“美蛙”指美国产的蛙等冷知识，大家还一起探讨了“马路”等词的真实渊源，解开了许多长期以来的字面误解。",
         "contributor_ids": [
           "user-003",
           "user-005",
@@ -348,12 +333,12 @@
       {
         "topic": "吐槽同人拟人圈乱象",
         "contributors": [
-          "user-001",
-          "user-003",
-          "user-012",
-          "user-006"
+          "盾返with森林的香气",
+          "🏗隰辰煦🏗",
+          "🧚‍♀️妖精🧚",
+          "亚卡莱特ᅠ⁧呃呜喵⁧‭"
         ],
-        "detail": "[公开版已隐去]",
+        "detail": "晚上 [user-001] 抱怨在Pixiv浏览《节奏天国》标签时，总是刷到大量将游戏内Remix关卡强行拟人化的同人作品，画师们不仅自创CP还占用了主标签，令人十分困扰。[user-003] 对此深表同感，指出这种现象与国内的《跳舞的线》关卡拟人圈如出一辙。随后，大家针对日本低龄同人圈的设定习惯展开吐槽，[user-003] 和 [user-006] 觉得这类创作者极其喜欢在设定图里把“第一人称”单独列出来当作核心潮酷卖点，显得非常幼稚；[user-012] 则补充对比了欧美圈的情况，指出日本圈将第一人称视为萌属性，而欧美圈则将代词（pronoun）上升到了政治身份的高度。",
         "contributor_ids": [
           "user-001",
           "user-003",
@@ -368,7 +353,7 @@
         "message_count": 204,
         "char_count": 1980,
         "emoji_count": 2,
-        "nickname": "[公开版已隐去]",
+        "nickname": "👆ミスタ",
         "hours": {
           "0": 16,
           "1": 60,
@@ -387,7 +372,7 @@
         "message_count": 402,
         "char_count": 4027,
         "emoji_count": 49,
-        "nickname": "[公开版已隐去]",
+        "nickname": "🏗隰辰煦🏗",
         "hours": {
           "0": 4,
           "7": 4,
@@ -413,7 +398,7 @@
         "message_count": 328,
         "char_count": 1893,
         "emoji_count": 20,
-        "nickname": "[公开版已隐去]",
+        "nickname": "澄净羽之颂",
         "hours": {
           "0": 3,
           "1": 5,
@@ -438,7 +423,7 @@
         "message_count": 16,
         "char_count": 32,
         "emoji_count": 1,
-        "nickname": "[公开版已隐去]",
+        "nickname": "UDRA🐳HYA",
         "hours": {
           "0": 5,
           "1": 3,
@@ -454,7 +439,7 @@
         "message_count": 197,
         "char_count": 2022,
         "emoji_count": 28,
-        "nickname": "[公开版已隐去]",
+        "nickname": "亚卡莱特ᅠ⁧呃呜喵⁧‭",
         "hours": {
           "0": 5,
           "1": 20,
@@ -480,7 +465,7 @@
         "message_count": 67,
         "char_count": 1162,
         "emoji_count": 2,
-        "nickname": "[公开版已隐去]",
+        "nickname": "MMTdd",
         "hours": {
           "0": 1,
           "9": 1,
@@ -500,7 +485,7 @@
         "message_count": 123,
         "char_count": 1397,
         "emoji_count": 2,
-        "nickname": "[公开版已隐去]",
+        "nickname": "ai.👩▽🥩🕷️、🌞😌🍎🍏🪨🌳🐦🪈",
         "hours": {
           "0": 3,
           "1": 3,
@@ -523,7 +508,7 @@
         "message_count": 216,
         "char_count": 1825,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）",
         "hours": {
           "0": 5,
           "1": 36,
@@ -550,7 +535,7 @@
         "message_count": 123,
         "char_count": 6116,
         "emoji_count": 3,
-        "nickname": "[公开版已隐去]",
+        "nickname": "SSWTLZZ",
         "hours": {
           "0": 1,
           "1": 15,
@@ -576,7 +561,7 @@
         "message_count": 124,
         "char_count": 1396,
         "emoji_count": 1,
-        "nickname": "[公开版已隐去]",
+        "nickname": "盾返with森林的香气",
         "hours": {
           "0": 2,
           "1": 10,
@@ -598,7 +583,7 @@
         "message_count": 19,
         "char_count": 150,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "世界的尽头",
         "hours": {
           "11": 10,
           "12": 3,
@@ -612,7 +597,7 @@
         "message_count": 1,
         "char_count": 13,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "六硝基六氮杂异伍兹烷粉聚醚醚酮聚苯并咪唑",
         "hours": {
           "15": 1
         },
@@ -622,7 +607,7 @@
         "message_count": 44,
         "char_count": 520,
         "emoji_count": 8,
-        "nickname": "[公开版已隐去]",
+        "nickname": "平铃",
         "hours": {
           "15": 9,
           "16": 34,
@@ -634,7 +619,7 @@
         "message_count": 24,
         "char_count": 200,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "🧚‍♀️妖精🧚",
         "hours": {
           "18": 16,
           "19": 3,
@@ -646,7 +631,7 @@
         "message_count": 8,
         "char_count": 44,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "幻想超级淫趴物语花园世界冰室",
         "hours": {
           "18": 8
         },
@@ -656,7 +641,7 @@
         "message_count": 2,
         "char_count": 10,
         "emoji_count": 0,
-        "nickname": "[公开版已隐去]",
+        "nickname": "彰吉吉🥦",
         "hours": {
           "19": 1,
           "20": 1
@@ -665,41 +650,41 @@
       }
     },
     "chat_quality_review": {
-      "title": "[公开版已隐去]",
-      "subtitle": "[公开版已隐去]",
+      "title": "赛博精神病与电子榨菜批发市场",
+      "subtitle": "从三体社会性死亡到AI算力破产的24小时高强度冲浪实录",
       "dimensions": [
         {
           "name": "电子榨菜品鉴",
           "percentage": 35.0,
-          "comment": "[公开版已隐去]",
+          "comment": "本群老二次元浓度过高，属于是沾点车万和月计就能原地发癫的体质。深夜两点还在对《催狐谭》的道中曲和大风车弹幕进行学术级拉踩，白天起床无缝衔接边狱巴士肉鸽抓牌，顺便把《蓝色星原》喷成风味蒙德，把《终末地》和MC机械动力整合包的精密构件出“钟”玄学揉在一起聊。建议你们的Steam库和B站首页直接申遗。",
           "color": "#607d8b"
         },
         {
           "name": "赛博算力焦虑",
           "percentage": 25.0,
-          "comment": "[公开版已隐去]",
+          "comment": "表面上是在调戏群Bot画福瑞马斯克和男娘头像，实际上是一群API中转站赌狗的比惨大会。从Gemini Pro打折拼家庭车，聊到DeepSeek一个月烧掉200块，甚至有人因为三缺一，拉着AI联机玩《为了吾王》每回合空过都要扣四分钱。别人赛博朋克是义体改造，你们赛博朋克是给大模型打工导致钱包破产。",
           "color": "#2196f3"
         },
         {
           "name": "发癫文学大赏",
           "percentage": 20.0,
-          "comment": "[公开版已隐去]",
+          "comment": "精神状态极其美丽，完美诠释了什么叫“把脑子寄存在互联网”。开局就是广播“三建国与半翠花”导致三体人社会性死亡的震撼IF线，中间穿插跨星系体制内踢皮球、病娇重女风味的“V我50疯狂星期四”万字长文，以及不可描述的“楞次定律人体发电法”。只能说牛顿和刘慈欣但凡有一个在这个群，都得连夜买站票逃离地球。",
           "color": "#f44336"
         },
         {
           "name": "三次元观察",
           "percentage": 12.0,
-          "comment": "[公开版已隐去]",
+          "comment": "在漫天的二次元黑话中，竟然还夹杂着一丝微弱的活人气息。有人半夜化身男妈妈定时起来给半毛小鸟喂奶，有人刚骑上共享单车就被创飞，有人为了咽炎找枇杷膏，还有人在认真探讨“内陆法外之地能不能直接上手盘白化舟山眼镜蛇”。这种随时可能因为盘毒蛇或小腿抽筋而减员的群聊，生命力真是让人感动。",
           "color": "#e91e63"
         },
         {
           "name": "无意义水群",
           "percentage": 8.0,
-          "comment": "[公开版已隐去]",
+          "comment": "充满了人类的本质复读机行为、意义不明的“？”、日语听力磁带突发恶疾、以及经典的《原神100问》刷屏。属于是哪怕把键盘上撒把米，鸡啄出来的聊天记录都比这段有逻辑，但偏偏大家接梗接得其乐融融，脑电波疑似共用一个路由器。",
           "color": "#ff9800"
         }
       ],
-      "summary": "[公开版已隐去]"
+      "summary": "白天算着几分钱的API额度跟AI打牌，半夜在车万BGM里研究人体电磁感应，这群人的大脑皮层怕不是用终末地的传送带拼出来的。"
     }
   }
 }
