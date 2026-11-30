@@ -199,6 +199,28 @@ try {
   }
   check('正文、评语跟群总结里的 content / reason 一字不差（只允许匿名号换成名字、复读的只留最早），署名认得出成员', fieldBad.length === 0, fieldBad.slice(0, 4).join('；') || `${raw.length} 天全对`);
 
+  /* ---- ②★ 站长 2026-11-30 点名的那个群名片：是 Raw，不是新成员 ---- */
+  /*
+   * 补录的那几天里，署名写的是「妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）」——
+   * 站里认不出来就会原样当署名（"认不出不瞎编"是对的），可站长说了这人就是 Raw。
+   * 别名表（tools/salon/aliases.json 的 nick）补上之后，这几条必须都署 Raw。
+   * 以后要是有人删了那几行，这条会红，免得又悄悄退回群名片。
+   */
+  const DING = '妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）';
+  const dingTexts = new Set(
+    raw.flatMap((s) => s.quotes.filter((q) => String(q.sender ?? '') === DING).map((q) => keyOf(q.content)))
+  );
+  const dingEntries = entries.filter((e) => dingTexts.has(keyOf(e.text)));
+  const dingLeaked = entries.filter((e) => String(e.member ?? '') === DING);
+  const dingBad = dingEntries.filter((e) => String(e.member ?? '') !== 'Raw');
+  check(
+    '★ 「妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）」认成 Raw（站长 2026-11-30 说的；别再署那个群名片）',
+    dingTexts.size > 0 && dingBad.length === 0 && dingLeaked.length === 0,
+    `群总结里 ${dingTexts.size} 条；页面上认成 Raw 的 ${dingEntries.length - dingBad.length} 条`
+      + (dingBad.length ? `；还是群名片的：${dingBad.map((e) => e.date).join('、')}` : '')
+      + (dingLeaked.length ? `；露在署名上的：${dingLeaked.map((e) => e.date).join('、')}` : '')
+  );
+
   /* ---- ②a 查重：任何一条正文在整页里最多出现一次（复读的只留最早那条） ---- */
   const seenText = new Map();
   const textDups = [];
