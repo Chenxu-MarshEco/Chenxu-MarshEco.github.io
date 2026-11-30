@@ -1,0 +1,673 @@
+{
+  "schema_version": 1,
+  "source": {
+    "trace_id": "group_燃儿求开组_20261128_230000_4bd230b2d767",
+    "date": "2026-11-28",
+    "kind": "daily_analysis",
+    "stage": "LLM_ANALYSIS"
+  },
+  "privacy": {
+    "structured_user_ids": "per-export placeholders",
+    "raw_chat_included": false,
+    "internal_prompts_included": false,
+    "free_text_review_required": false,
+    "redactions": [
+      "user_analysis.user-005.nickname",
+      "user_analysis.user-002.nickname",
+      "user_analysis.user-004.nickname",
+      "user_analysis.user-003.nickname",
+      "user_analysis.user-001.nickname",
+      "user_analysis.user-007.nickname",
+      "user_analysis.user-006.nickname",
+      "user_analysis.user-008.nickname",
+      "user_analysis.user-009.nickname",
+      "user_analysis.user-011.nickname",
+      "user_analysis.user-012.nickname",
+      "user_analysis.user-013.nickname",
+      "user_analysis.user-014.nickname",
+      "user_analysis.user-010.nickname",
+      "user_analysis.user-015.nickname",
+      "statistics.activity_visualization.user_activity_ranking.0.nickname",
+      "statistics.activity_visualization.user_activity_ranking.1.nickname",
+      "statistics.activity_visualization.user_activity_ranking.2.nickname",
+      "statistics.activity_visualization.user_activity_ranking.3.nickname",
+      "statistics.activity_visualization.user_activity_ranking.4.nickname",
+      "statistics.activity_visualization.user_activity_ranking.5.nickname",
+      "statistics.activity_visualization.user_activity_ranking.6.nickname",
+      "statistics.activity_visualization.user_activity_ranking.7.nickname",
+      "statistics.activity_visualization.user_activity_ranking.8.nickname",
+      "statistics.activity_visualization.user_activity_ranking.9.nickname",
+      "topics.0.contributors",
+      "topics.0.detail",
+      "topics.1.contributors",
+      "topics.1.detail",
+      "topics.2.contributors",
+      "topics.2.detail",
+      "topics.3.contributors",
+      "topics.3.detail",
+      "topics.4.contributors",
+      "topics.4.detail",
+      "chat_quality_review.title",
+      "chat_quality_review.subtitle",
+      "chat_quality_review.summary",
+      "chat_quality_review.dimensions.0.comment",
+      "chat_quality_review.dimensions.1.comment",
+      "chat_quality_review.dimensions.2.comment",
+      "chat_quality_review.dimensions.3.comment",
+      "chat_quality_review.dimensions.4.comment",
+      "statistics.golden_quotes (omitted from public archive)"
+    ]
+  },
+  "analysis_result": {
+    "statistics": {
+      "message_count": 1918,
+      "total_characters": 21028,
+      "participant_count": 15,
+      "most_active_period": "01:00-02:00",
+      "golden_quotes": [],
+      "emoji_count": 56,
+      "emoji_statistics": {
+        "face_count": 56,
+        "mface_count": 0,
+        "bface_count": 0,
+        "sface_count": 0,
+        "other_emoji_count": 0,
+        "face_details": {
+          "emoji_unknown": 13,
+          "emoji_5": 5,
+          "emoji_15": 1,
+          "emoji_11": 3,
+          "emoji_300": 6,
+          "emoji_56": 1,
+          "emoji_325": 18,
+          "emoji_429": 1,
+          "emoji_33": 1,
+          "emoji_30": 1,
+          "emoji_29": 2,
+          "emoji_277": 1,
+          "emoji_306": 1,
+          "emoji_498": 1,
+          "emoji_508": 1
+        }
+      },
+      "activity_visualization": {
+        "hourly_activity": {
+          "0": 115,
+          "1": 503,
+          "2": 118,
+          "9": 30,
+          "10": 25,
+          "11": 90,
+          "12": 46,
+          "13": 74,
+          "14": 97,
+          "15": 60,
+          "16": 67,
+          "17": 91,
+          "18": 67,
+          "19": 54,
+          "20": 72,
+          "21": 267,
+          "22": 142
+        },
+        "daily_activity": {},
+        "user_activity_ranking": [
+          {
+            "user_id": "user-004",
+            "nickname": "[公开版已隐去]",
+            "message_count": 496
+          },
+          {
+            "user_id": "user-005",
+            "nickname": "[公开版已隐去]",
+            "message_count": 359
+          },
+          {
+            "user_id": "user-003",
+            "nickname": "[公开版已隐去]",
+            "message_count": 258
+          },
+          {
+            "user_id": "user-002",
+            "nickname": "[公开版已隐去]",
+            "message_count": 210
+          },
+          {
+            "user_id": "user-001",
+            "nickname": "[公开版已隐去]",
+            "message_count": 193
+          },
+          {
+            "user_id": "user-006",
+            "nickname": "[公开版已隐去]",
+            "message_count": 119
+          },
+          {
+            "user_id": "user-007",
+            "nickname": "[公开版已隐去]",
+            "message_count": 88
+          },
+          {
+            "user_id": "user-008",
+            "nickname": "[公开版已隐去]",
+            "message_count": 86
+          },
+          {
+            "user_id": "user-009",
+            "nickname": "[公开版已隐去]",
+            "message_count": 40
+          },
+          {
+            "user_id": "user-010",
+            "nickname": "[公开版已隐去]",
+            "message_count": 30
+          }
+        ],
+        "peak_hours": [
+          {
+            "hour": 1,
+            "count": 503
+          },
+          {
+            "hour": 21,
+            "count": 267
+          },
+          {
+            "hour": 22,
+            "count": 142
+          }
+        ],
+        "activity_heatmap_data": {
+          "hourly_max": 503,
+          "emoji_max": 1,
+          "hourly_normalized": {
+            "0": 22.86282306163022,
+            "1": 100.0,
+            "2": 23.45924453280318,
+            "3": 0.0,
+            "4": 0.0,
+            "5": 0.0,
+            "6": 0.0,
+            "7": 0.0,
+            "8": 0.0,
+            "9": 5.964214711729622,
+            "10": 4.970178926441352,
+            "11": 17.892644135188867,
+            "12": 9.145129224652088,
+            "13": 14.7117296222664,
+            "14": 19.284294234592444,
+            "15": 11.928429423459244,
+            "16": 13.320079522862823,
+            "17": 18.09145129224652,
+            "18": 13.320079522862823,
+            "19": 10.73558648111332,
+            "20": 14.314115308151093,
+            "21": 53.08151093439364,
+            "22": 28.230616302186878,
+            "23": 0.0
+          },
+          "emoji_normalized": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.0,
+            "4": 0.0,
+            "5": 0.0,
+            "6": 0.0,
+            "7": 0.0,
+            "8": 0.0,
+            "9": 0.0,
+            "10": 0.0,
+            "11": 0.0,
+            "12": 0.0,
+            "13": 0.0,
+            "14": 0.0,
+            "15": 0.0,
+            "16": 0.0,
+            "17": 0.0,
+            "18": 0.0,
+            "19": 0.0,
+            "20": 0.0,
+            "21": 0.0,
+            "22": 0.0,
+            "23": 0.0
+          },
+          "activity_levels": {
+            "0": "low",
+            "1": "high",
+            "2": "low",
+            "3": "inactive",
+            "4": "inactive",
+            "5": "inactive",
+            "6": "inactive",
+            "7": "inactive",
+            "8": "inactive",
+            "9": "low",
+            "10": "low",
+            "11": "low",
+            "12": "low",
+            "13": "low",
+            "14": "low",
+            "15": "low",
+            "16": "low",
+            "17": "low",
+            "18": "low",
+            "19": "low",
+            "20": "low",
+            "21": "medium",
+            "22": "low",
+            "23": "inactive"
+          }
+        }
+      },
+      "token_usage": {
+        "prompt_tokens": 109352,
+        "completion_tokens": 2870,
+        "total_tokens": 112222
+      },
+      "chat_quality_review": null
+    },
+    "topics": [
+      {
+        "topic": "音游魔性文本考据",
+        "contributors": [
+          "user-005",
+          "user-002",
+          "user-003",
+          "user-004",
+          "user-007"
+        ],
+        "detail": "[公开版已隐去]",
+        "contributor_ids": [
+          "user-005",
+          "user-002",
+          "user-003",
+          "user-004",
+          "user-007"
+        ]
+      },
+      {
+        "topic": "金鱼品种与畸形审美",
+        "contributors": [
+          "user-004",
+          "user-005",
+          "user-003",
+          "user-001",
+          "user-007"
+        ],
+        "detail": "[公开版已隐去]",
+        "contributor_ids": [
+          "user-004",
+          "user-005",
+          "user-003",
+          "user-001",
+          "user-007"
+        ]
+      },
+      {
+        "topic": "重生2020年的设想",
+        "contributors": [
+          "user-003",
+          "user-004",
+          "user-005",
+          "user-002",
+          "user-006"
+        ],
+        "detail": "[公开版已隐去]",
+        "contributor_ids": [
+          "user-003",
+          "user-004",
+          "user-005",
+          "user-002",
+          "user-006"
+        ]
+      },
+      {
+        "topic": "闲鱼奇葩商品与盗图",
+        "contributors": [
+          "user-004",
+          "user-005",
+          "user-003",
+          "user-007",
+          "user-008"
+        ],
+        "detail": "[公开版已隐去]",
+        "contributor_ids": [
+          "user-004",
+          "user-005",
+          "user-003",
+          "user-007",
+          "user-008"
+        ]
+      },
+      {
+        "topic": "尖塔2等游戏的设计评价",
+        "contributors": [
+          "user-003",
+          "user-005",
+          "user-004",
+          "user-008",
+          "user-006"
+        ],
+        "detail": "[公开版已隐去]",
+        "contributor_ids": [
+          "user-003",
+          "user-005",
+          "user-004",
+          "user-008",
+          "user-006"
+        ]
+      }
+    ],
+    "user_titles": [],
+    "user_analysis": {
+      "user-005": {
+        "message_count": 359,
+        "char_count": 3053,
+        "emoji_count": 12,
+        "nickname": "[公开版已隐去]",
+        "hours": {
+          "0": 31,
+          "1": 158,
+          "2": 39,
+          "10": 3,
+          "11": 11,
+          "12": 6,
+          "14": 8,
+          "15": 8,
+          "16": 8,
+          "17": 9,
+          "18": 9,
+          "19": 6,
+          "20": 8,
+          "21": 38,
+          "22": 17
+        },
+        "reply_count": 44
+      },
+      "user-002": {
+        "message_count": 210,
+        "char_count": 6326,
+        "emoji_count": 4,
+        "nickname": "[公开版已隐去]",
+        "hours": {
+          "0": 21,
+          "1": 13,
+          "9": 22,
+          "10": 5,
+          "11": 27,
+          "12": 6,
+          "13": 18,
+          "14": 26,
+          "15": 1,
+          "17": 22,
+          "18": 10,
+          "19": 2,
+          "20": 8,
+          "21": 10,
+          "22": 19
+        },
+        "reply_count": 9
+      },
+      "user-004": {
+        "message_count": 496,
+        "char_count": 4334,
+        "emoji_count": 23,
+        "nickname": "[公开版已隐去]",
+        "hours": {
+          "0": 24,
+          "1": 156,
+          "2": 42,
+          "9": 6,
+          "10": 13,
+          "11": 25,
+          "12": 20,
+          "13": 23,
+          "14": 19,
+          "15": 27,
+          "16": 11,
+          "17": 31,
+          "18": 12,
+          "19": 17,
+          "20": 11,
+          "21": 57,
+          "22": 2
+        },
+        "reply_count": 33
+      },
+      "user-003": {
+        "message_count": 258,
+        "char_count": 2496,
+        "emoji_count": 6,
+        "nickname": "[公开版已隐去]",
+        "hours": {
+          "0": 15,
+          "1": 65,
+          "2": 8,
+          "9": 2,
+          "10": 1,
+          "11": 1,
+          "13": 1,
+          "14": 22,
+          "16": 5,
+          "17": 11,
+          "18": 12,
+          "20": 16,
+          "21": 57,
+          "22": 42
+        },
+        "reply_count": 54
+      },
+      "user-001": {
+        "message_count": 193,
+        "char_count": 1762,
+        "emoji_count": 0,
+        "nickname": "[公开版已隐去]",
+        "hours": {
+          "0": 9,
+          "1": 25,
+          "2": 5,
+          "11": 2,
+          "12": 8,
+          "13": 16,
+          "14": 14,
+          "15": 19,
+          "16": 2,
+          "17": 12,
+          "18": 17,
+          "19": 4,
+          "20": 11,
+          "21": 19,
+          "22": 30
+        },
+        "reply_count": 5
+      },
+      "user-007": {
+        "message_count": 88,
+        "char_count": 933,
+        "emoji_count": 3,
+        "nickname": "[公开版已隐去]",
+        "hours": {
+          "0": 11,
+          "1": 34,
+          "2": 13,
+          "12": 3,
+          "13": 1,
+          "14": 4,
+          "16": 2,
+          "19": 3,
+          "20": 3,
+          "21": 5,
+          "22": 9
+        },
+        "reply_count": 5
+      },
+      "user-006": {
+        "message_count": 119,
+        "char_count": 895,
+        "emoji_count": 0,
+        "nickname": "[公开版已隐去]",
+        "hours": {
+          "0": 3,
+          "1": 28,
+          "2": 1,
+          "11": 3,
+          "13": 10,
+          "14": 3,
+          "15": 4,
+          "16": 6,
+          "17": 1,
+          "19": 8,
+          "20": 6,
+          "21": 32,
+          "22": 14
+        },
+        "reply_count": 3
+      },
+      "user-008": {
+        "message_count": 86,
+        "char_count": 433,
+        "emoji_count": 8,
+        "nickname": "[公开版已隐去]",
+        "hours": {
+          "0": 1,
+          "1": 5,
+          "2": 10,
+          "17": 3,
+          "18": 2,
+          "19": 11,
+          "20": 5,
+          "21": 42,
+          "22": 7
+        },
+        "reply_count": 4
+      },
+      "user-009": {
+        "message_count": 40,
+        "char_count": 235,
+        "emoji_count": 0,
+        "nickname": "[公开版已隐去]",
+        "hours": {
+          "1": 19,
+          "10": 3,
+          "11": 14,
+          "16": 1,
+          "19": 1,
+          "20": 1,
+          "22": 1
+        },
+        "reply_count": 7
+      },
+      "user-011": {
+        "message_count": 26,
+        "char_count": 270,
+        "emoji_count": 0,
+        "nickname": "[公开版已隐去]",
+        "hours": {
+          "11": 7,
+          "13": 2,
+          "16": 2,
+          "17": 2,
+          "18": 5,
+          "19": 1,
+          "21": 6,
+          "22": 1
+        },
+        "reply_count": 5
+      },
+      "user-012": {
+        "message_count": 5,
+        "char_count": 43,
+        "emoji_count": 0,
+        "nickname": "[公开版已隐去]",
+        "hours": {
+          "12": 2,
+          "14": 1,
+          "20": 2
+        },
+        "reply_count": 3
+      },
+      "user-013": {
+        "message_count": 5,
+        "char_count": 6,
+        "emoji_count": 0,
+        "nickname": "[公开版已隐去]",
+        "hours": {
+          "12": 1,
+          "13": 3,
+          "15": 1
+        },
+        "reply_count": 0
+      },
+      "user-014": {
+        "message_count": 1,
+        "char_count": 5,
+        "emoji_count": 0,
+        "nickname": "[公开版已隐去]",
+        "hours": {
+          "16": 1
+        },
+        "reply_count": 0
+      },
+      "user-010": {
+        "message_count": 30,
+        "char_count": 224,
+        "emoji_count": 0,
+        "nickname": "[公开版已隐去]",
+        "hours": {
+          "16": 29,
+          "21": 1
+        },
+        "reply_count": 1
+      },
+      "user-015": {
+        "message_count": 2,
+        "char_count": 13,
+        "emoji_count": 0,
+        "nickname": "[公开版已隐去]",
+        "hours": {
+          "19": 1,
+          "20": 1
+        },
+        "reply_count": 0
+      }
+    },
+    "chat_quality_review": {
+      "title": "[公开版已隐去]",
+      "subtitle": "[公开版已隐去]",
+      "dimensions": [
+        {
+          "name": "亚文化考据",
+          "percentage": 30.0,
+          "comment": "[公开版已隐去]",
+          "color": "#607d8b"
+        },
+        {
+          "name": "神奇生物品鉴",
+          "percentage": 25.0,
+          "comment": "[公开版已隐去]",
+          "color": "#2196f3"
+        },
+        {
+          "name": "赛博暗网巡礼",
+          "percentage": 25.0,
+          "comment": "[公开版已隐去]",
+          "color": "#f44336"
+        },
+        {
+          "name": "游戏基建日常",
+          "percentage": 12.0,
+          "comment": "[公开版已隐去]",
+          "color": "#e91e63"
+        },
+        {
+          "name": "幻想时间重开",
+          "percentage": 8.0,
+          "comment": "[公开版已隐去]",
+          "color": "#ff9800"
+        }
+      ],
+      "summary": "[公开版已隐去]"
+    }
+  }
+}
