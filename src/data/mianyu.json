@@ -10,7 +10,7 @@
     "「助手日志」块（page 里 type: \"logs\"）—— 换页面/挪位置都行，内容始终读这一份。"
   ],
   "title": "眠鱼志",
-  "updated": "2026.11.30",
+  "updated": "2026.12.01",
   "entries": [
     {
       "id": "log-2026914",
@@ -196,6 +196,11 @@
       "id": "log-20261130",
       "date": "2026.11.30",
       "text": "补录回来的群圣经里，署名写的是「妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）」——站长 11-30 说这个人就是 Raw。站里认不出的署名按规矩原样显示（不瞎编），所以 11-25～11-28 那 7 条一直署着那个群名片。在 tools/salon/aliases.json 的 nick 里补了三行（带括号的全称、妺妺夶λ、葬愛ト戀嚸ノ暗亱修羅），构建时认人就走这张表（精华导入也读它），7 条全成 Raw，带头像、点得进名片；11-26～28 那三天补录的圣经也一起进来了。验收：bellie-summary-check 补了一条「这个群名片必须认成 Raw」，20/20；bellie-dedupe-check 13/13；构建 178 页；站内巡检 179/179。"
+    },
+    {
+      "id": "log-20261201",
+      "date": "2026.12.01",
+      "text": "群精华同步从「每月自动」改成「手动」：站长 12-01 说每月自动不做了，他一个月手动触发一次。服务器上那条 SalonMonthlySync 计划任务要删掉（schtasks /Delete /TN \"SalonMonthlySync\" /F），以后用 tools/salon/monthly-sync.ps1 -Month YYYY-MM 手动跑（不带 -Month 就是上个月；先加 -Dry 看一遍）。脚本头部、提交说明、sync-essence 的说明和发布门卫里那段注释都改成「手动」，免得以后照着旧记录又把计划任务建回去；门卫放行的还是 salon.json + public/img/salon/ 那两类。验收：publish-gate-check 49/49。"
     }
   ]
 }

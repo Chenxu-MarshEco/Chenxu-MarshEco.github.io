@@ -9,7 +9,10 @@
  *
  * 和 tools/salon/import-more.mjs 的区别：
  *   那份吃的是「月度导出 HTML」，要人先导出再喂进来；
- *   这份直接问 NapCat 要，**每月 1 号自动跑**（Windows 计划任务），跑的是**上个月**。
+ *   这份直接问 NapCat 要，跑的是**上个月**（或 `--month` 指定的那个月）。
+ *   2026-12-01 起改成**手动**：站长一个月触发一次
+ *   （服务器上 `tools/salon/monthly-sync.ps1 -Month YYYY-MM`；原来那条每月 1 号的
+ *    Windows 计划任务 SalonMonthlySync 已经删了，别再建回去）。
  *   两者共用 merge.mjs 的去重规则（essenceKey / looksSame），所以混着用不会重复。
  *
  * 三条规矩（和 import-more 一致）：

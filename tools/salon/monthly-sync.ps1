@@ -1,12 +1,17 @@
-﻿# ============================================================================
-# 群精华每月自动同步（2026-11-12 加）
+# ============================================================================
+# 群精华同步（2026-11-12 加；2026-12-01 起改成**手动**）
 # ----------------------------------------------------------------------------
-# 服务器上每月 1 号跑一次，把**上个月**设为精华的消息搬进站里并推上 GitHub。
-# 由 Windows 计划任务调用，也可以手动跑：
+# 在服务器上**手动**跑（一个月一次，站长自己触发），把指定月份设为精华的消息
+# 搬进站里并推上 GitHub。不带 -Month 就是**上个月**（按北京时间算）。
 #
-#   powershell -ExecutionPolicy Bypass -File tools\salon\monthly-sync.ps1
-#   powershell -ExecutionPolicy Bypass -File tools\salon\monthly-sync.ps1 -Month 2026-10
-#   powershell -ExecutionPolicy Bypass -File tools\salon\monthly-sync.ps1 -Dry
+#   powershell -ExecutionPolicy Bypass -File tools\salon\monthly-sync.ps1 -Month 2026-11 -Dry
+#   powershell -ExecutionPolicy Bypass -File tools\salon\monthly-sync.ps1 -Month 2026-11
+#   powershell -ExecutionPolicy Bypass -File tools\salon\monthly-sync.ps1            # 不写 -Month = 上个月
+#
+# ⚠ 2026-12-01 站长改的主意：**不要每月自动跑**，他一个月手动触发一次就够。
+#   所以原来那条 Windows 计划任务已经删了：
+#       schtasks /Delete /TN "SalonMonthlySync" /F
+#   别照着下面旧记录再建回去 —— 那段只留着查当时的运行环境（node / OCR / git 凭据）。
 #
 # 流程：拉远端 → 跑 sync-essence.mjs → 没有新东西就退出 → 提交 → 再拉一次 → 推送
 # 规矩照仓库的（tools/git/sync.mjs 那套）：**永不强推**，先拉后推，撞车就停下。
@@ -14,23 +19,18 @@
 # ⚠ 两件必须在服务器上先配好的事：
 #   ① NapCat 开着 HTTP 接口（127.0.0.1:3003），token 写进 Windows 环境变量
 #      `SALON_API_TOKEN`（**系统级**，别写进仓库）——计划任务里没有你当前窗口的临时变量；
+#      手动跑的话，当前这个 PowerShell 窗口里 set 过也行。
 #   ② git 能免交互推送 —— 先手动 push 一次让凭据管理器记住，
 #      或者 `git config --local credential.helper store` 配好后首次输一次。
 #
-# 2026-11-13 实地配好之后的运行环境（照着查能省一轮折腾）：
-#   · 计划任务名 **SalonMonthlySync**（纯英文，中文名会撞编码坑）：
-#       schtasks /Create /TN "SalonMonthlySync" /SC MONTHLY /D 1 /ST 00:10 /F `
-#         /TR "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\bots\Chenxu-MarshEco.github.io\tools\salon\monthly-sync.ps1" `
-#         /RU Administrator /RP *
-#     **必须 /RU Administrator + 密码登录类型**：换成 SYSTEM 就没有 Administrator 的 git 凭据，推不上去。
-#     建完 `Export-ScheduledTask` 里要能看到 `<ScheduleByMonth><DaysOfMonth><Day>1</Day>`，
-#     并且 `Get-ScheduledTaskInfo` 的 NextRunTime 是下个月 1 号 0:10。
-#   · 任务是从「无人登录」的上下文跑的，所以 PATH 里必须有 node（`where.exe node` 查）。
+# 2026-11-13 实地配好之后的运行环境（照着查能省一轮折腾；计划任务本身已删）：
+#   · 当时用的是 Administrator 账号 + 密码登录类型 —— 手动跑也请**用同一个账号**
+#     （右键「以管理员身份运行」），换成别的账号就没有凭据管理器里那把 git 凭据，推不上去。
+#   · PATH 里必须有 node（`where.exe node` 查）。
 #   · OCR 走 Windows 自带引擎（`tools/salon/ocr-local.ps1`），服务器要先装中文 OCR 语言包：
 #       DISM /Online /Add-Capability /CapabilityName:Language.OCR~~~zh-CN~0.0.1.0
 #     验一下：`powershell -NoProfile -ExecutionPolicy Bypass -File tools\salon\ocr-local.ps1 -Path public\img\salon\e0822-1.png`
 #     打印 `LANG=zh-Hans-CN` + 几行中文才算通。
-#   · 配完用 `schtasks /Run /TN "SalonMonthlySync"` 真跑一次，`LastTaskResult` 要是 0。
 # ============================================================================
 param(
   [string]$Month = '',      # 留空 = 上个月（脚本自己算，按北京时间）
@@ -131,9 +131,9 @@ if ($LASTEXITCODE -ne 0) { Log '❌ git add 失败'; exit 1 }
 $bjNow = [System.TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTime]::UtcNow, 'China Standard Time')
 $label = if ($Month) { $Month } else { $bjNow.AddMonths(-1).ToString('yyyy-MM') }
 $commitMsg = @"
-群精华自动同步：$label
+群精华同步：$label
 
-由服务器每月 1 号自动跑（tools/salon/monthly-sync.ps1）。
+站长手动触发（tools/salon/monthly-sync.ps1；2026-12-01 起不再每月自动）。
 北京时间 $($bjNow.ToString('yyyy-MM-dd HH:mm')) 执行。
 
 改过这些页面：
