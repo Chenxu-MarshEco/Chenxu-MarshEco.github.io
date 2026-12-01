@@ -39,6 +39,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -521,8 +522,8 @@ function ocrWin(absPath) {
     /* Windows OCR 把每个汉字都用空格隔开，读起来是「群 主 的 小 鸡 鸡」，得收紧 */
     const CJK = '\\u4e00-\\u9fff\\u3000-\\u303f\\uff00-\\uffef';
     return lines.join('\n').replace(new RegExp(`([${CJK}])[ \\t]+(?=[${CJK}])`, 'g'), '$1').trim();
-  } catch {
-    return '';
+  } catch (err) {
+    throw new Error(`Windows OCR 执行失败：${String(err.stderr || err.message).trim()}`);
   }
 }
 
@@ -804,7 +805,19 @@ async function main() {
     const writtenLocal = !DRY && images.length ? path.join(IMG_DIR, path.basename(images[0])) : '';
     const ocrTargets = [writtenLocal, firstUsableUrl, it.images[0]?.url, ''].filter(Boolean);
     if (images.length) {
-      ocrText = await ocr(ocrTargets);
+      // Dry runs need the same local bytes as real runs; NapCat URL OCR is unreliable.
+      if (DRY && pending.length) {
+        const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'salon-ocr-'));
+        try {
+          const local = path.join(tempDir, pending[0].name);
+          fs.writeFileSync(local, pending[0].buf);
+          ocrText = await ocr([local, ...ocrTargets]);
+        } finally {
+          fs.rmSync(tempDir, { recursive: true, force: true });
+        }
+      } else {
+        ocrText = await ocr(ocrTargets);
+      }
       if (ocrText && normText(it.text).length < OCR_MAX_TEXT) {
         /* 正文形状对齐往期 perfect 条目：每行 `- ` 开头（站点按列表渲染） */
         finalText = ocrText
