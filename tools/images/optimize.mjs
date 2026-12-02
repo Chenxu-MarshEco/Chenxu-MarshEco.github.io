@@ -51,6 +51,16 @@ const CFG = {
   /** 宽度档位；每张图只会用它自己够得着的那些档，最后一定再补一个原始宽度 */
   steps: [400, 800, 1200, 1600],
   maxWidth: 1920,
+  /*
+   * WebP 单边上限 16383px（libwebp 的硬限制），超过就**整张编不出来**，直接抛
+   * `Processed image is too large for the WebP format`。
+   * 2026-12-02 就是这么红的一次：群精华 e0857-2.jpg 是 1256×26378 的聊天记录长截图，
+   * 按宽度算出来的变体高度 2 万多，构建在图片管线这一步挂掉，后面 astro build 和
+   * 部署一步都没走到 —— 线上一整批精华因此不出现。
+   * 所以高度超限时按比例把宽度压回去（宁可这一张窄一点，也不能让整次构建失败）。
+   * 16383 太贴边，留 383px 余量。
+   */
+  webpMaxSide: 16000,
   /** 小于这个字节数的图不折腾 */
   minBytes: 20 * 1024,
   /*
@@ -190,8 +200,17 @@ async function dimsOf(sharp, abs) {
 }
 
 /** 这份图该出哪些宽度档 */
-function planWidths(origWidth) {
-  const cap = Math.min(origWidth, CFG.maxWidth);
+function planWidths(origWidth, origHeight = 0) {
+  let cap = Math.min(origWidth, CFG.maxWidth);
+  /*
+   * 特别长的图（聊天记录长截图：宽 1256、高 26378 这种）按宽度缩放后高度会超过
+   * WebP 的 16383px 上限，编码直接失败。这里按比例把宽度压到「高度正好 16000」，
+   * 拿到一张窄一点但编得出来的图 —— 见 CFG.webpMaxSide 上面那段。
+   */
+  if (origWidth > 0 && origHeight > 0) {
+    const byHeight = Math.floor((CFG.webpMaxSide * origWidth) / origHeight);
+    if (byHeight < cap) cap = Math.max(1, byHeight);
+  }
   const widths = CFG.steps.filter((w) => w <= cap);
   if (!widths.length || widths[widths.length - 1] !== cap) widths.push(cap);
   // 小图（比如 384 的徽记）只有一档的话，再补一个半宽档：
@@ -211,7 +230,10 @@ async function encodeItem(sharp, abs, key) {
   const rotated = [5, 6, 7, 8].includes(meta.orientation);
   const dispW = rotated ? meta.height : meta.width;
   const dispH = rotated ? meta.width : meta.height;
-  const widths = planWidths(dispW || 0);
+  const widths = planWidths(dispW || 0, dispH || 0);
+  /** 是不是被「高度超 WebP 上限」压窄了（压窄时下面会打一行提醒） */
+  const clampedByHeight = Boolean(dispW && dispH)
+    && widths[widths.length - 1] < Math.min(dispW, CFG.maxWidth);
 
   if ((meta.pages ?? 1) > 1) {
     // 动图（多帧 webp / gif）不重编码：变体只会留下第一帧，等于把动图弄死
@@ -295,6 +317,7 @@ async function encodeItem(sharp, abs, key) {
     variants,
     fallback,
     lqip,
+    ...(clampedByHeight ? { clampedByHeight: true } : {}),
     source: {
       bytes: orig.length,
       mtimeMs: (await fsp.stat(abs)).mtimeMs,
@@ -477,6 +500,10 @@ export async function optimizeAll(opts = {}) {
       stats.outBytes += servedBytes;
       log(`  编码 ${key}  ${kb(origBytes)} → 兜底 ${kb(servedBytes)}；` +
         item.variants.map((v) => `${v.w}:${kb(v.webp.bytes)}${v.avif ? '/avif ' + kb(v.avif.bytes) : ''}`).join('  '));
+      if (item.clampedByHeight) {
+        log(`  ⚠ ${key} 太高（${item.w}×${item.h}），超过 WebP 单边 ${CFG.webpMaxSide}px，` +
+          `宽度压到 ${item.variants[item.variants.length - 1].w}px（不压这张就编不出来，整次构建会失败）`);
+      }
     }
   }
   await Promise.all(Array.from({ length: Math.min(CFG.concurrency, queue.length || 1) }, worker));
