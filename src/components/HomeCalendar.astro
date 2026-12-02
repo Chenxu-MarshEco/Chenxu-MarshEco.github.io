@@ -112,7 +112,7 @@ const cisternHref = withBase(cisternNode?.url || '/memoriterminalcistern');
   </a>
 
   {/* 左下角：「铃忆的冰室日记」那一页的入口（和页头左上角那颗小圆片一个样子） */}
-  <a class="cal__diary" href={diary.href} title={`去「${diary.title}」`}>
+  <a class="cal__diary" href={diary.href} title={`去「${diary.title}」`} data-nomem>
     <img class="cal__diaryFace" src={diary.avatar} alt="" loading="lazy" decoding="async" />
     <span class="cal__diaryText">{diary.title}</span>
   </a>

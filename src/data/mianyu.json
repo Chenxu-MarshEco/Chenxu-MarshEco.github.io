@@ -205,7 +205,7 @@
     {
       "id": "log-20261202",
       "date": "2026.12.02",
-      "text": "11 月的精华在线上一直不出现：Actions 连续几次部署失败，断点不在 astro，而是 tools/images/optimize.mjs 给 e0857-2.jpg（1256×26378 的聊天记录长截图）编 WebP 时抛「Processed image is too large for the WebP format」—— 变体高度两万多，超过 WebP 单边 16383px 的硬上限，构建就断在图片这一步，后面 astro build 和部署都没走到。\n改法：optimize.mjs 加了 CFG.webpMaxSide（16000），算变体宽度时再按高度收一次：超限就按比例把宽度压回去（这张压到 761px），并在日志里打一行提醒。只有这一张窄了一点，其它图不受影响，salon.json 一个字没改。\n验：先 --only 单编这张（400 / 761 两档都出来了），再跑完整构建（optimize → astro build → prune-dist）通过；dist/salon/chunk/42.json 里这条已经指向 761px 的 webp/avif；no-broken-assets 扫了 6017 处引用全在。"
+      "text": "① 11 月精华一直不出现：Actions 连续几次部署失败，断点不在 astro，而是 tools/images/optimize.mjs 给 e0857-2.jpg（1256×26378 的聊天记录长截图）编 WebP 时超过单边 16383px 硬上限，整次构建断在图片这一步。加了 CFG.webpMaxSide（16000）：算变体宽度时再按高度收一次，超限就按比例压回去（这张压到 761px）并打一行提醒；其它图不受影响，salon.json 没改。验：--only 单编出 400/761 两档，完整构建通过，线上分块里已是 761px 的 webp/avif，no-broken-assets 6017 处引用全在。\n② 群圣经评语里的「ai.👩▽🥩🕷️、🌞😌🍎🍏🪨🌳🐦🪈」认成 Airo：aliases.json 的 nick 补了全名和两个半截（旧名片带🚽那版本来就在）。构建后 bellie / cistern 的产物里这个名片一处不剩，评语里是带头像的 Airo。\n③ 首页「铃忆圣经 ›」「铃忆的冰室日记」这两个明显是跳转入口的文字，不再弹成员名片（两个锚点加 data-nomem）；字照常显示，只是点击不再被拦。\n验：bellie-summary-check 20/20；member-link-check 129/5，那 5 条拿改动前的版本 stash 对照过，一样红，不是这次弄的；构建 184 页。"
     }
   ]
 }
