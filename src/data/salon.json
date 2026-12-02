@@ -12,7 +12,7 @@
   "title": "冰室精华",
   "note": "由群精华导出文件整理：文字 / 完美对话 / AI 创作三类都在，一条没丢。",
   "timelineId": "tl-mu6e19cb793",
-  "updated": "2026-11-25",
+  "updated": "2026-12-02",
   "eras": [
     {
       "id": "era1",
@@ -10974,16 +10974,18 @@
     },
     {
       "id": "e0862",
-      "memberIds": [],
+      "memberIds": [
+        "m02-da43"
+      ],
       "kind": "perfect",
       "date": "2026-11-04",
       "time": "07:46",
       "text": "- 51 gooner\n- 0\n- 抠逼和报道长得好像啊园\n- 51 gooner\n- 可惜我选择了到位园",
-      "ocr": true,
       "images": [
         "/img/salon/e0862-1.jpg"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0861",
@@ -11004,37 +11006,41 @@
       "date": "2026-11-10",
       "time": "20:36",
       "text": "- 或宝",
-      "ocr": true,
       "images": [
         "/img/salon/e0860-1.jpg"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0859",
-      "memberIds": [],
+      "memberIds": [
+        "m02-da43"
+      ],
       "kind": "perfect",
       "date": "2026-11-12",
       "time": "18:11",
       "text": "- 0\n- 富集中\n- 我看谁放屁\n- 百十日\n- 发射",
-      "ocr": true,
       "images": [
         "/img/salon/e0859-1.png"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0858",
-      "memberIds": [],
+      "memberIds": [
+        "m02-da43"
+      ],
       "kind": "perfect",
       "date": "2026-11-13",
       "time": "11:29",
       "text": "- 要累死了\n- 为什么是贵物、丶\n- 遗物",
-      "ocr": true,
       "images": [
         "/img/salon/e0858-1.png"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0857",
@@ -11049,12 +11055,12 @@
       "date": "2026-11-13",
       "time": "13:27",
       "text": "- OW Q\n- 我是书中记载的那个能用厕所水泡\n- 面的女人吧\n- 澄净羽之颂\n- 肖动潮汐之剑？ '\n- 隰辰煦\n- 冲洗通道\n- Raw\n- 冲水按钮\n- 浮球\n- 链条\n- 溢水管\n- 挡板\n- 冲水阀\n- 马桶密封法兰\n- PVC 水管\n- 补水管\n- 角阀\n- 隰辰煦， “ 2025 / 1 0 / 30 下午 12 ： 43\n- 补水管\n- 冲洗通道\n- 冲水按钮\n- 浮球\n- 孵条\n- 隘水\n- 冲水阀\n- 马桶密封法兰\n- PVC*S\n- @河隰辰煦 0 好骚\n- 隰辰煦\n- 细节绝界行有一段必须承受上升诅\n- 口口\n- Raw\n- 七拐八绕的\n- 澄净羽之颂\n- 您的肠子\n- OW Q\n- 我们绕着边缘行走即可\n- 澄净羽之颂\n- 妖精， “ 2025 / 1 0 / 30 下午 1 2 ： 43\n- 我们绕着边缘行走即可\n- byxz?\n- OW Q\n- 隰辰煦， “ 2025 / 1 0 / 30 下午 12 ： 43\n- 冲洗通道\n- 冲水按钮\n- 浮球\n- 孵条\n- 隘水\n- 冲水阀\n- 马桶密封法兰\n- PVC*S\n- 补水管\n- 0\n- @0 隰辰煦 0 其实这也是阿比斯\n- 飞机杯说的一个论证\n- 隰辰煦\n- 口号是您的肠脂垂\n- OW Q\n- 看看雌雄性的生殖系统剖面图便可\n- OW Q\n- 同样的弧形\n- 2025 / 1 0 / 30 下午 1 2 ： 46\n- Sunf\n- 亻亻冫 7 只只？ '",
-      "ocr": true,
       "images": [
         "/img/salon/e0857-1.jpg",
         "/img/salon/e0857-2.jpg"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0856",
@@ -11065,11 +11071,11 @@
       "date": "2026-11-13",
       "time": "14:46",
       "text": "- 国妹妹大人 0\n- 00 ： 02",
-      "ocr": true,
       "images": [
         "/img/salon/e0856-1.jpg"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0855",
@@ -11093,11 +11099,11 @@
       "date": "2026-11-14",
       "time": "16:32",
       "text": "- 澄净羽之颂会\n- 那你来\n- 卧槽\n- 澄净羽之颂会\n- 那你来\n- bellie 0\n- Arcarlight 被一股神秘的力量杀死\n- 澄净羽之颂会\n- 那你来\n- 死了\n- 910",
-      "ocr": true,
       "images": [
         "/img/salon/e0854-1.jpg"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0853",
@@ -11137,16 +11143,18 @@
     },
     {
       "id": "e0850",
-      "memberIds": [],
+      "memberIds": [
+        "m15-5808"
+      ],
       "kind": "perfect",
       "date": "2026-11-17",
       "time": "10:23",
       "text": "- 0\n- 偶不不。 -\n- [ 生存服 ]Arcarlight: 不是，为什么\n- 这个火力发电机会一直爆炸\n- 0\n- 偶不不。 -\n- [ 生存服 ] Arcar 巧 ght ：原来是我家刷\n- 苦力怕了",
-      "ocr": true,
       "images": [
         "/img/salon/e0850-1.jpg"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0849",
@@ -11159,11 +11167,11 @@
       "date": "2026-11-17",
       "time": "11:12",
       "text": "- 猫猫亚卡莱特呃呜喵\n- /kill 妹妹大人\n- 0\n- 妹妹大人京蛆杀\n- extend ash\n- 猫猫亚卡莱特呃呜喵\n- 底妹妹大人\n- bellie 偶不不\n- Arcarlight 被一股神秘的力量杀死了",
-      "ocr": true,
       "images": [
         "/img/salon/e0849-1.png"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0848",
@@ -11180,17 +11188,18 @@
     {
       "id": "e0847",
       "memberIds": [
-        "m02-da43"
+        "m02-da43",
+        "m04-1c92"
       ],
       "kind": "perfect",
       "date": "2026-11-18",
       "time": "13:05",
       "text": "- 京蛆杀\n- 会吃黑板上的那根窨井吗\n- 京蛆杀\n- 将这狗结锁起来的到底是谁，到底\n- 是谁啊\n- 是我哟\n- 令泣子止啼的巫女",
-      "ocr": true,
       "images": [
         "/img/salon/e0847-1.jpg"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0846",
@@ -11202,11 +11211,11 @@
       "date": "2026-11-19",
       "time": "17:57",
       "text": "- 《到妹妹大人 0\n- 又想带备用机进浴室\n- 妹妹大人 0\n- 狗改不了吃屎啊\n- -0 隰辰煦\n- 挑战不看手机洗一次澡呗\n- 花娅域主。\n- 或者买个水上乐园防水袋\n- 星期日晚上 8 ： 28\n- 花域主 0\n- 铲隰辰煦铲星期日晚上 8 ： 28\n- 或者买个水上乐园防水袋\n- 不过这个就和戴套一样\n- 妹妹大人 0\n- 京杀\n- 其实是买了但我每次都懒得用\n- 过隰辰煦\n- 你们这些天天操雄兽的肯定不想戴\n- 。；隰辰煦\n- 以为雄兽不会怀孕\n- 囗 •- 过隰辰煦\n- 你这情况就是有一天雄兽突然肚子\n- 就大了红着脸过来找你",
-      "ocr": true,
       "images": [
         "/img/salon/e0846-1.jpg"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0845",
@@ -11253,11 +11262,11 @@
       "date": "2026-11-20",
       "time": "19:25",
       "text": "- 亚卡莱特\n- 我的\n- 亚卡莱特\n- 呃呜喵\n- 会发光\n- 呃呜喵\n- 2026 一 11 一 07 01 ： 44\n- 2026 一 10 一 09 10 ： 11\n- 没有马甲我的\n- 会发光",
-      "ocr": true,
       "images": [
         "/img/salon/e0842-1.jpg"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0841",
@@ -11273,16 +11282,18 @@
     },
     {
       "id": "e0840",
-      "memberIds": [],
+      "memberIds": [
+        "m02-da43"
+      ],
       "kind": "perfect",
       "date": "2026-11-24",
       "time": "00:26",
       "text": "- 51 小学女生\n- 我说不命名命名，真的有人能对\n- 着文件夹里一堆鸡巴照想起谁是\n- 谁吗\n- 59 gooner\n- 睹物思人\n- 0\n- LV51 小学女生\n- 这里人有点多\n- 0\n- 59 gooner\n- 所以我才说应该推行染阴毛",
-      "ocr": true,
       "images": [
         "/img/salon/e0840-1.jpg"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0839",
@@ -11294,11 +11305,11 @@
       "date": "2026-11-24",
       "time": "00:38",
       "text": "- 妹妹大人（两个凡是版） 0\n- 亚卡莱特呃呜喵凌晨 0 ： 34\n- SV | P 收藏表情还会说\n- 尊敬的 SVIP, 表情添加成功\n- @亚卡莱特座椅你气啥冲呃呜喵\n- 了 svip\n- 妹妹大人（两个凡是版） 0\n- 你要开 1000 人大群吗\n- 《亚卡莱特呃呜喵 0\n- 妹妹大人（两个凡是版， “ 凌晨 0 ： 37\n- @亚卡莱特座椅你气啥冲了呃呜喵\n- SVIP\n- @妹妹大人（两个凡是版）坐骑\n- 你去杀虫\n- 妹妹大人（两个凡是版） 0",
-      "ocr": true,
       "images": [
         "/img/salon/e0839-1.jpg"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0838",

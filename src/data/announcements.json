@@ -27,8 +27,15 @@
   "title": "曼沫砾总线",
   "subtitle": "",
   "latest": 6,
-  "updated": "2026-11-26",
+  "updated": "2026-12-02",
   "items": [
+    {
+      "id": "an-20261202-01",
+      "kind": "update",
+      "date": "2026-12-02",
+      "title": "2026年11月精华已更新！",
+      "href": "/salon"
+    },
     {
       "id": "an-20261119-01",
       "kind": "update",
@@ -40,7 +47,7 @@
       "id": "an-20261113-01",
       "kind": "update",
       "date": "2026-11-13",
-      "title": "26年10月精华已更新！",
+      "title": "2026年10月精华已更新！",
       "href": "/salon"
     },
     {
