@@ -27,6 +27,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { chromePath } from './lib/chrome.mjs';
+import { memoryTag } from '../../src/utils/memory-stream-fields.mjs';
 
 const root = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve('dist');
 const PORT = 4496;
@@ -154,8 +155,40 @@ check('链接指向的手记页面都在产物里（点进去不是 404）',
  * ================================================================ */
 console.log('\n================ C. 浏览器 ================');
 
+// Serve a tiny synthetic stream through the real built component/client script.
+// No fixture needs to be written to the site's day files or dist.
+const firstMember = { id: 'fixture-first', name: 'Fixture Alpha' };
+const secondMember = { id: 'fixture-second', name: 'Fixture Beta' };
+const fixtureEntries = [
+  { id: 'fixture-shared', member: firstMember.name, members: [firstMember, secondMember], tag: '午餐' },
+  { id: 'fixture-first-only', member: firstMember.name, members: [firstMember] },
+  { id: 'fixture-second-only', member: secondMember.name, members: [secondMember] },
+];
+const fixtureArticles = fixtureEntries.map(({ id, members }) =>
+  `<article class="salon__item" id="${id}" data-members="${members.map((m) => m.id).join(' ')}">` +
+  `<b class="salon__name">${members.map((m) => m.name).join('、')}</b></article>`
+).join('');
+const fixtureCards = [firstMember, secondMember].map(({ id, name }) =>
+  `<li><button data-mem="${id}" data-on="0" class="salon__memCard"><b class="salon__memName">${name}</b></button></li>`
+).join('');
+const fixturePage = fs.readFileSync(path.join(root, 'oishiimainichi', 'index.html'), 'utf8')
+  .replace('data-index-json="/oishiimainichi.json"', 'data-index-json="/fixture-members.json"')
+  .replace(/data-total="\d+"/, 'data-total="3"')
+  .replace(/data-chunk-total="\d+"/, 'data-chunk-total="1"')
+  .replace(/data-chunk-(first|last)="\d+"/g, 'data-chunk-$1="0"')
+  .replace(/(class="salon__chunk" data-chunk=")\d+("[^>]*>)[\s\S]*?(<\/div>\s*<p class="salon__empty")/, `$10$2${fixtureArticles}$3`)
+  .replace(/(<ul class="salon__memList"[^>]*>)[\s\S]*?(<\/ul>)/, `$1${fixtureCards}$2`);
+
 const server = http.createServer((req, res) => {
   const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (p === '/fixture-members/') {
+    res.writeHead(200, { 'content-type': MIME['.html'] });
+    return res.end(fixturePage);
+  }
+  if (p === '/fixture-members.json') {
+    res.writeHead(200, { 'content-type': MIME['.json'] });
+    return res.end(JSON.stringify({ entries: fixtureEntries }));
+  }
   for (const t of [p, `${p}.html`, path.posix.join(p, 'index.html')]) {
     const f = path.join(root, t);
     if (fs.existsSync(f) && fs.statSync(f).isFile()) {
@@ -458,8 +491,7 @@ try {
       st.title === name && st.items === want, JSON.stringify({ ...st, 盘上: want }));
     check(`★ ${name} 没有把「搜索没命中」那句亮着（空页也不亮）`, st.emptyText !== false, String(st.emptyText));
     /*
-      条目标签（「域主今天吃什么」的 早餐 / 中餐 / …）：盘上那天标了哪一种，
-      页面上就得有那个小标签 —— 站长 2026-12-08 要的「精华那种 tag」。
+      条目标签：美食的旧「中餐」显示为「午餐」，其余标签原样显示。
     */
     const tagsOnDisk = (() => {
       const dir = path.join(SRC, 'data', 'memory', id, 'days');
@@ -468,7 +500,10 @@ try {
       for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
         try {
           const day = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-          for (const e of day.entries ?? []) if (String(e?.tag ?? '').trim()) out.push(String(e.tag).trim());
+          for (const e of day.entries ?? []) {
+            const tag = memoryTag(id, e?.tag);
+            if (tag) out.push(tag);
+          }
         } catch {
           /* 跳过写坏的那天 */
         }
@@ -485,6 +520,35 @@ try {
     cdp.errors.length = 0;
   }
 
+  console.log('\n================ E. 多成员 ================');
+  await cdp.open('/fixture-members/', 400);
+  const visibleIds = () => cdp.ev(`[...document.querySelectorAll('.salon__item:not([hidden])')].map((el) => el.id).sort().join(',')`);
+  const search = (value) => cdp.ev(`(() => {
+    const input = document.querySelector('#salon-q');
+    input.value = ${JSON.stringify(value)};
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  })()`);
+  const toggle = (id) => cdp.ev(`document.querySelector('[data-mem="${id}"]').click()`);
+  await search(secondMember.name);
+  await sleep(300);
+  check('搜索第二位成员也包含多人条目', await visibleIds() === 'fixture-second-only,fixture-shared');
+  await search('午餐');
+  await sleep(300);
+  check('午餐标签可搜索', await visibleIds() === 'fixture-shared');
+  await search('');
+  await toggle(secondMember.id);
+  await sleep(300);
+  check('按第二位成员筛选也显示多人条目', await visibleIds() === 'fixture-second-only,fixture-shared');
+  await toggle(firstMember.id);
+  await sleep(300);
+  check('同时选中两位成员时置顶共同参与的条目，仍显示各自的单人条目',
+    await cdp.ev(`document.querySelector('#salon-pin article')?.id`) === 'fixture-shared' &&
+    await visibleIds() === 'fixture-first-only,fixture-second-only,fixture-shared');
+  await toggle(firstMember.id);
+  await sleep(300);
+  check('关闭共同置顶后，首屏的多人条目恢复原位',
+    await cdp.ev(`document.querySelector('#salon-pin').hidden`) &&
+    await visibleIds() === 'fixture-second-only,fixture-shared');
   check('这一整趟没有 JS 报错', cdp.errors.length === 0, cdp.errors.slice(0, 3).join(' | '));
 } catch (e) {
   check('验收过程没抛异常', false, String(e?.stack ?? e).slice(0, 300));

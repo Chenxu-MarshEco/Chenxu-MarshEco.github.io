@@ -320,6 +320,8 @@ const salonEmpty = '';
   const CHUNK_BASE = (salon?.dataset.chunkBase ?? `${BASE.replace(/\/$/, '')}/`).replace(/\/$/, '');
   const chunkUrl = (n: number) => `${CHUNK_BASE}/chunk/${n}.json`;
   const chunkData = new Map<number, string>();
+  const initialChunk = listBox?.querySelector<HTMLElement>('.salon__chunk');
+  if (initialChunk) chunkData.set(Number(initialChunk.dataset.chunk), initialChunk.innerHTML);
 
   async function fetchChunk(n: number): Promise<string> {
     const hit = chunkData.get(n);
@@ -780,8 +782,8 @@ const salonEmpty = '';
   let matchedIds: Set<string> | null = null; // null = 没在搜
   let searchIndex: Map<string, string> | null = null; // id → 检索文本
   let searchPending = false;
-  /** id → 这条精华的成员名（置顶要用；和搜索共用 `/salon.json` 那一份） */
-  let namesById: Map<string, string[]> | null = null;
+  /** 条目 id → 成员 id（供共同参与的条目置顶） */
+  let memberIdsByEntry: Map<string, string[]> | null = null;
   /** 置顶区里搬过去的条目（还原时按簇的缓存重画） */
   let pinnedIds = new Set<string>();
 
@@ -898,24 +900,21 @@ const salonEmpty = '';
       if (!res.ok) return;
       const json = (await res.json()) as {
         entries?: {
-          id: string; member?: string; date?: string; time?: string; text?: string; comment?: string;
-          members?: { name?: string }[];
+          id: string; member?: string; date?: string; time?: string; text?: string; comment?: string; tag?: string;
+          members?: { id?: string; name?: string }[];
         }[];
       };
       const map = new Map<string, string>();
-      const names = new Map<string, string[]>();
+      const memberIds = new Map<string, string[]>();
       for (const e of json.entries ?? []) {
         if (!e?.id) continue;
-        map.set(
-          e.id,
-          [e.member ?? '', e.date ?? '', e.time ?? '', e.text ?? '', e.comment ?? '', e.tag ?? '']
-            .join(' ')
-            .toLowerCase()
-        );
-        names.set(e.id, (e.members ?? []).map((m) => String(m?.name ?? '')).filter(Boolean));
+        const members = e.members ?? [];
+        const name = members.map((m) => m.name).filter(Boolean).join('、') || e.member || '';
+        map.set(e.id, [name, e.date, e.time, e.text, e.comment, e.tag].join(' ').toLowerCase());
+        memberIds.set(e.id, members.flatMap((m) => (m.id ? [m.id] : [])));
       }
       searchIndex = map;
-      namesById = names;
+      memberIdsByEntry = memberIds;
     } catch {
       /* 网络不行就当没索引：只能筛已经渲出来的那些 */
     } finally {
@@ -1001,15 +1000,12 @@ const salonEmpty = '';
   const applyPins = async () => {
     if (!pinBox) return;
     restorePins();
-    if (lit.size < 2 || !namesById) return;
-    const litNames = [...lit]
-      .map((id) => memBox?.querySelector<HTMLElement>(`[data-mem="${id}"] .salon__memName`)?.textContent?.trim() ?? '')
-      .filter(Boolean);
-    if (litNames.length < 2) return;
+    if (lit.size < 2 || !memberIdsByEntry) return;
+    const selected = [...lit];
     /* 共同参与 = 被点亮的每个人都在这条里 */
     const ids: string[] = [];
-    for (const [id, names] of namesById) {
-      if (litNames.every((n) => names.includes(n))) ids.push(id);
+    for (const [id, members] of memberIdsByEntry) {
+      if (selected.every((memberId) => members.includes(memberId))) ids.push(id);
     }
     if (!ids.length) return;
     /* 时间顺序（索引表就是数据顺序，早的在前） */

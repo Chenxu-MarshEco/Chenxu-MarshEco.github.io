@@ -15,9 +15,10 @@
  *   { "date": "2026-12-08",
  *     "entries": [
  *       { "time": "12:30", "qq": "2567645574", "name": "群名片", "memberId": "m-xxx",
- *         "text": "正文", "comment": "评语（可省）",
+ *         "memberIds": ["m-xxx", "m-yyy"], "text": "正文", "comment": "评语（可省）",
  *         "link": "/notes/xxx/", "linkText": "打开（可省）",
  *         "images": ["/img/uploads/xxx.jpg"] } ] }
+ *   memberIds 可省；和旧 memberId 同时存在时，成员按数组顺序合并去重。
  *
  * ⚠ 认不出人的条目**不瞎编**：署名用群名片 / QQ 号本身，和精华那边一个态度。
  */
@@ -26,6 +27,7 @@ import path from 'node:path';
 import { salonMembers, type SalonMember, type SalonMemberStat } from './salon';
 import { dayOf, paramOf, type Timeline } from './timelines';
 import { imageDims, variantUrl, viewUrls } from './images';
+import { memoryDayMemberIds, memoryTag, memoryTags } from './memory-stream-fields.mjs';
 
 export interface MemoryStreamConfig {
   /** 地址里的那一段，也是数据目录名：`dreamlogic` → /dreamlogic/ */
@@ -59,7 +61,7 @@ export interface MemoryStreamConfig {
   dayHeads: boolean;
   /**
    * 这一页的条目标签（编辑器里给的那几个词，比如「域主今天吃什么」的
-   * 早餐 / 中餐 / 晚餐 / 夜宵 / 零食）。留空 = 这一页不用标签。
+   * 早餐 / 午餐 / 晚餐 / 夜宵 / 零食）。留空 = 这一页不用标签。
    */
   entryTags: string[];
 }
@@ -70,7 +72,7 @@ export interface MemoryEntry {
   date: string;
   /** HH:MM（可空） */
   time: string;
-  /** 条目标签（早餐 / 中餐…，可空）。站点上就是成员名后面那个小圆角标签 */
+  /** 条目标签（早餐 / 午餐…，可空）。站点上就是成员名后面那个小圆角标签 */
   tag: string;
   /** 正文 */
   text: string;
@@ -94,6 +96,7 @@ interface DayFile {
     qq?: string | number;
     name?: string;
     memberId?: string;
+    memberIds?: string[];
     text?: string;
     comment?: string;
     link?: string;
@@ -164,7 +167,7 @@ const SHOW_DRAFTS = import.meta.env.DEV;
 
 let cache: Map<string, Loaded> | null = null;
 
-function readDays(dir: string): MemoryEntry[] {
+function readDays(dir: string, streamId: string): MemoryEntry[] {
   const out: MemoryEntry[] = [];
   let files: string[] = [];
   try {
@@ -192,20 +195,23 @@ function readDays(dir: string): MemoryEntry[] {
       if (!text && !link && !images.length) return;
       const qq = str(e?.qq);
       const sender = str(e?.name) || qq;
-      const member =
-        (e?.memberId && BY_ID.get(str(e.memberId))) || resolveMember(qq) || resolveMember(sender);
+      const memberIds = memoryDayMemberIds(e).filter((id: string) => BY_ID.has(id));
+      if (!memberIds.length) {
+        const fallback = resolveMember(qq) || resolveMember(sender);
+        if (fallback) memberIds.push(fallback.id);
+      }
       out.push({
         id: `m${date.replace(/-/g, '')}-${i + 1}`,
         date,
         time: str(e?.time),
-        tag: str(e?.tag),
+        tag: memoryTag(streamId, e?.tag),
         text,
         comment,
         link,
         linkText: str(e?.linkText),
         images,
-        memberIds: member ? [member.id] : [],
-        rawName: member ? member.name : sender || qq,
+        memberIds,
+        rawName: BY_ID.get(memberIds[0])?.name ?? sender,
         sender,
       });
     });
@@ -338,7 +344,7 @@ function loadAll(): Map<string, Loaded> {
       author: str(raw.author),
       /* 默认插日期头（和精华 / 圣经一样）；只有说明确关掉才不插 */
       dayHeads: raw.dayHeads !== false,
-      entryTags: (Array.isArray(raw.entryTags) ? raw.entryTags : []).map(str).filter(Boolean),
+      entryTags: memoryTags(id, raw.entryTags),
     };
     /*
       从早到晚（`${date} ${time}` 升序，同刻按 id），和精华 / 圣经一条规则。
@@ -347,7 +353,7 @@ function loadAll(): Map<string, Loaded> {
     */
     const clockOf = (t: string): string => (t ? t.padStart(5, '0') : '00:00');
     const entries = (
-      source === 'notes' ? readNotes(config.notesSub, config.author) : readDays(path.join(base, 'days'))
+      source === 'notes' ? readNotes(config.notesSub, config.author) : readDays(path.join(base, 'days'), id)
     )
       .sort(
         (a, b) =>

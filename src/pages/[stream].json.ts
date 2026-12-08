@@ -8,6 +8,9 @@
  */
 import type { APIRoute } from 'astro';
 import { listMemoryStreams, memoryEntries } from '../utils/memory-stream';
+import { salonMembers } from '../utils/salon';
+
+const membersById = new Map(salonMembers.map((member) => [member.id, member]));
 
 export function getStaticPaths() {
   const seen = new Set<string>();
@@ -31,10 +34,14 @@ export const GET: APIRoute = ({ props }) => {
     time: e.time,
     text: e.text,
     comment: e.comment,
-    /* 条目标签（早餐 / 中餐…）也进检索，搜「早餐」能搜到 */
+    /* 条目标签（早餐 / 午餐…）也进检索 */
     tag: e.tag,
-    /* 和 /bellie.json 同形状；置顶那套比的是名字 */
-    members: e.rawName ? [{ name: e.rawName }] : [],
+    members: e.memberIds.length
+      ? e.memberIds.flatMap((id) => {
+          const member = membersById.get(id);
+          return member ? [{ id, name: member.name }] : [];
+        })
+      : e.rawName ? [{ name: e.rawName }] : [],
   }));
   return new Response(JSON.stringify({ count: entries.length, entries }), {
     headers: { 'content-type': 'application/json; charset=utf-8' },

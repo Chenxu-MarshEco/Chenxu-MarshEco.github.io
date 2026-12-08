@@ -18111,16 +18111,22 @@ async function saveBellie(btn, status) {
 
 /* ---------------- 记忆流页面（一天一个文件） ---------------- */
 
+function memoryEntryMemberIds(entry) {
+  const ids = Array.isArray(entry.memberIds) ? [...entry.memberIds, entry.memberId] : [entry.memberId];
+  return [...new Set(ids.filter((id) => typeof id === 'string').map((id) => id.trim()).filter(Boolean))];
+}
+
 function memoryRows(page) {
   const out = [];
   for (const day of page.stream?.days ?? []) {
     (day.entries ?? []).forEach((e, index) => {
-      const m = e.memberId ? memberById(e.memberId) : null;
+      const members = memoryEntryMemberIds(e).map(memberById).filter(Boolean);
       out.push({
         date: day.date,
         index,
         entry: e,
-        who: m?.name || e.name || e.qq || '',
+        members,
+        who: members.map((m) => m.name).join('、') || e.name || e.qq || '',
         time: String(e.time || ''),
         tag: String(e.tag || ''),
         text: String(e.text || ''),
@@ -18173,6 +18179,7 @@ function renderMemoryPage(page, right, status) {
               name: '',
               qq: '',
               memberId: '',
+              memberIds: [],
               text: '',
               comment: '',
               link: '',
@@ -18256,6 +18263,7 @@ function writeMemoryEntry(page, draft, from) {
     qq: draft.qq ?? '',
     name: draft.name ?? '',
     memberId: draft.memberId ?? '',
+    ...(Array.isArray(draft.memberIds) ? { memberIds: draft.memberIds } : {}),
     text: draft.text ?? '',
     comment: draft.comment ?? '',
     link: draft.link ?? '',
@@ -18442,7 +18450,7 @@ function memoryMetaBox(page, status) {
 
   const tagsInput = document.createElement('input');
   tagsInput.className = 'input';
-  tagsInput.placeholder = '早餐 / 中餐 / 晚餐 / 夜宵 / 零食';
+  tagsInput.placeholder = '早餐 / 午餐 / 晚餐 / 夜宵 / 零食';
   tagsInput.value = (draft.entryTags ?? []).join(' / ');
   tagsInput.addEventListener('input', () => {
     draft.entryTags = tagsInput.value
@@ -18545,14 +18553,15 @@ function streamRow(row, opts) {
 
   const who = document.createElement('span');
   who.className = 'wess__who';
-  const m = (salonDraft?.members ?? []).find((x) => x.name === row.who);
-  if (m) {
+  const matchingMember = (salonDraft?.members ?? []).find((x) => x.name === row.who);
+  const members = row.members?.length ? row.members : matchingMember ? [matchingMember] : [];
+  if (members.length) {
     const faces = document.createElement('span');
     faces.className = 'wess__faces';
-    faces.appendChild(memberAvatarEl(m));
+    for (const m of members) faces.appendChild(memberAvatarEl(m));
     const names = document.createElement('span');
     names.className = 'wess__names';
-    names.textContent = m.name;
+    names.textContent = row.who;
     who.append(faces, names);
   } else {
     who.classList.add('wess__who--missing');
@@ -18612,20 +18621,25 @@ function openStreamForm({ host, status, kind, draft, from = null, onSave, tags =
   title.textContent = isNew ? '新增一条' : `编辑 ${from.date}${draft.time ? ` ${draft.time}` : ''}`;
   form.appendChild(title);
 
-  /* 成员：一张单选的格子（头像 + 名字），和精华那张多选格长得一样 */
-  const picked = kind === 'memory' ? [draft.memberId || ''] : [String(draft.name || '')];
+  /* 记忆流可多选；圣经仍然只写一个署名。 */
+  const picked = kind === 'memory' ? memoryEntryMemberIds(draft) : [];
+  const radioName = `wmem-pick-${Math.random().toString(36).slice(2)}`;
+  const savePicked = () => {
+    draft.memberIds = [...picked];
+    if (!picked.includes(draft.memberId)) draft.memberId = picked[0] ?? '';
+  };
   const pickBox = document.createElement('div');
   pickBox.className = 'wess__members';
   const pickHead = document.createElement('p');
   pickHead.className = 'hint wess__membersHead';
   const paintHead = () => {
     if (kind === 'memory') {
-      const m = memberById(draft.memberId);
-      pickHead.textContent = m ? `已选：${m.name}` : '没指定成员 —— 按下面的署名 / QQ 认人';
+      const names = picked.map((id) => memberById(id)?.name).filter(Boolean).join('、');
+      pickHead.textContent = names ? `已选：${names}` : '没指定成员 —— 按下面的署名 / QQ 认人';
     } else {
       pickHead.textContent = draft.name ? `署名：${draft.name}` : '还没写署名';
     }
-    pickHead.classList.toggle('is-bad', kind === 'memory' ? !draft.memberId && !draft.name : !draft.name);
+    pickHead.classList.toggle('is-bad', kind === 'memory' ? !picked.length && !draft.name : !draft.name);
   };
   pickBox.appendChild(pickHead);
 
@@ -18644,14 +18658,19 @@ function openStreamForm({ host, status, kind, draft, from = null, onSave, tags =
     const lab = document.createElement('label');
     lab.className = 'wess__member';
     const cb = document.createElement('input');
-    cb.type = kind === 'memory' ? 'radio' : 'radio';
-    cb.name = `wmem-pick-${Math.random().toString(36).slice(2)}`;
+    cb.type = kind === 'memory' ? 'checkbox' : 'radio';
+    if (kind !== 'memory') cb.name = radioName;
     cb.value = m.id;
-    cb.checked = kind === 'memory' ? draft.memberId === m.id : String(draft.name || '') === m.name;
+    cb.checked = kind === 'memory' ? picked.includes(m.id) : String(draft.name || '') === m.name;
     cb.addEventListener('change', () => {
-      if (!cb.checked) return;
-      if (kind === 'memory') draft.memberId = m.id;
-      else draft.name = m.name;
+      if (kind === 'memory') {
+        const i = picked.indexOf(m.id);
+        if (cb.checked && i === -1) picked.push(m.id);
+        if (!cb.checked && i !== -1) picked.splice(i, 1);
+        savePicked();
+      } else if (cb.checked) {
+        draft.name = m.name;
+      }
       paintHead();
       repaintGrid();
     });
@@ -18668,8 +18687,12 @@ function openStreamForm({ host, status, kind, draft, from = null, onSave, tags =
   pickBox.appendChild(
     panelBtn('不指定成员', '清掉成员，按署名 / QQ 认人', () => {
       for (const b of boxes) b.lab.querySelector('input').checked = false;
-      if (kind === 'memory') draft.memberId = '';
-      else draft.name = '';
+      if (kind === 'memory') {
+        picked.length = 0;
+        savePicked();
+      } else {
+        draft.name = '';
+      }
       paintHead();
       repaintGrid();
     })
@@ -18703,7 +18726,7 @@ function openStreamForm({ host, status, kind, draft, from = null, onSave, tags =
     form.appendChild(panelRow('署名', nameEl, '成员表里没有的写法也可以直接写；站点按这个名字认成员。'));
   }
 
-  /* 标签：这一页声明过的那几个词（「域主今天吃什么」= 早餐 / 中餐 / 晚餐 / 夜宵 / 零食） */
+  /* 标签：这一页声明过的那几个词（「域主今天吃什么」= 早餐 / 午餐 / 晚餐 / 夜宵 / 零食） */
   if (kind === 'memory' && tags.length) {
     const sel = document.createElement('select');
     sel.className = 'input';

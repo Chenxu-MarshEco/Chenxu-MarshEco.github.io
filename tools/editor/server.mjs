@@ -40,6 +40,7 @@ import { listVersions, versionDetail } from '../git/versions.mjs';
   「最近改过哪几页」的本地记录 + 提交说明那一段（2026-10-13 改，见 noteEdit 那段说明）
 */
 import { clearSessionPages, formatPageBlock, readSessionPages, writeSessionPage } from '../git/recent-pages.mjs';
+import { memoryDayMemberIds, memoryTag, memoryTags } from '../../src/utils/memory-stream-fields.mjs';
 
 // ---------------------------------------------------------------
 // 基本路径与常量
@@ -5958,7 +5959,7 @@ function nextEssenceId(used) {
 
    数据在 src/data/memory/<id>/：
      stream.json        这一页：title / route / timelineId / chunkId / source / notesSub / author / dayHeads
-     days/<日期>.json   一天一块：{ date, entries: [{ time, qq, name, memberId, text, comment, link, linkText, images }] }
+     days/<日期>.json   一天一块：{ date, entries: [{ time, qq, name, memberId, memberIds, text, comment, link, linkText, images }] }
 
    两条铁律（和站点那边一致）：
      ① **一天一个文件**：编辑器和机器人写的是同一种，谁写都不会覆盖别人那天
@@ -6000,8 +6001,8 @@ async function readMemoryStreams() {
       notesSub: String(raw.notesSub || '').trim(),
       author: String(raw.author || '').trim(),
       dayHeads: raw.dayHeads !== false,
-      /* 这一页的条目标签（「域主今天吃什么」是 早餐/中餐/晚餐/夜宵/零食） */
-      entryTags: (Array.isArray(raw.entryTags) ? raw.entryTags : []).map((x) => String(x ?? '').trim()).filter(Boolean),
+      /* 这一页的条目标签（「域主今天吃什么」是 早餐/午餐/晚餐/夜宵/零食） */
+      entryTags: memoryTags(id, raw.entryTags),
     };
     let days = [];
     if (source === 'days') {
@@ -6016,7 +6017,9 @@ async function readMemoryStreams() {
           const day = JSON.parse(await fs.readFile(path.join(base, 'days', f), 'utf8'));
           const date = MEMORY_DAY.test(f.slice(0, 10)) ? f.slice(0, 10) : String(day?.date || '');
           if (!MEMORY_DAY.test(date)) continue;
-          days.push({ date, entries: Array.isArray(day?.entries) ? day.entries : [] });
+          const entries = (Array.isArray(day?.entries) ? day.entries : [])
+            .map((entry) => ({ ...entry, tag: memoryTag(id, entry?.tag) }));
+          days.push({ date, entries });
         } catch {
           /* 一天写坏了不该把整页弄没 */
         }
@@ -6069,18 +6072,18 @@ async function memoryNoteBlocks(sub, author) {
 }
 
 /** 一天里的一条：只挑白名单字段（前端多传的键不会被写进数据） */
-function cleanMemoryEntry(raw) {
+function cleanMemoryEntry(raw, streamId) {
   const str = (v) => String(v ?? '').trim();
   const images = (Array.isArray(raw?.images) ? raw.images : [])
     .map(str)
     .filter((s) => s.startsWith('/') || /^https?:\/\//.test(s));
   const entry = {
     time: str(raw?.time),
-    /* 条目标签（早餐 / 中餐…）：只收这一页声明过的那几个词，别的一律当没填 */
-    tag: str(raw?.tag),
+    tag: memoryTag(streamId, raw?.tag),
     qq: str(raw?.qq),
     name: str(raw?.name),
     memberId: str(raw?.memberId),
+    ...(Array.isArray(raw?.memberIds) ? { memberIds: memoryDayMemberIds(raw) } : {}),
     text: str(raw?.text),
     comment: str(raw?.comment),
     link: str(raw?.link),
@@ -6255,9 +6258,7 @@ async function handleMemory(req, res, route) {
         notesSub: String(patch.notesSub ?? cur.notesSub ?? '').trim(),
         author: String(patch.author ?? cur.author ?? '').trim(),
         dayHeads: (patch.dayHeads ?? cur.dayHeads) !== false,
-        entryTags: (Array.isArray(patch.entryTags ?? cur.entryTags) ? patch.entryTags ?? cur.entryTags : [])
-          .map((x) => String(x ?? '').trim())
-          .filter(Boolean),
+        entryTags: memoryTags(id, patch.entryTags ?? cur.entryTags),
       };
       if (!MEMORY_ID.test(next.chunkId)) throw httpError(400, `分块地址只能用一段：${next.chunkId}`);
       if (!/^\/[^\s]*\/$/.test(next.route)) throw httpError(400, `页面地址要写成 /xxx/ 这样：${next.route}`);
@@ -6296,7 +6297,7 @@ async function handleMemory(req, res, route) {
       const date = String(payload?.date || '').trim();
       if (!MEMORY_DAY.test(date)) throw httpError(400, `日期要写成 2026-12-08 这样：${date}`);
       const entries = (Array.isArray(payload?.entries) ? payload.entries : [])
-        .map(cleanMemoryEntry)
+        .map((entry) => cleanMemoryEntry(entry, id))
         .filter(Boolean);
       await fs.mkdir(daysDir, { recursive: true });
       const file = path.join(daysDir, `${date}.json`);
