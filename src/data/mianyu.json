@@ -210,7 +210,7 @@
     {
       "id": "log-20261208",
       "date": "2026.12.08",
-      "text": "首页「涣源溪水钟」拆左右两栏：左日历（翻页器在左栏右上、窗口挤不下时换第二行贴右；「今天依然是等待篠雨的一天」挪到左栏左下角），右「日常记录」按钮（铃忆原来那颗胶囊原样挪过来，只把宽度改成占满右栏；后两颗头图先空着占位，加多了在栏里滚、卡片不撑高）。列宽/间距/分隔线和上面的曼沫砾总线一致。\n\n新增「记忆流页面」类型：components/MemoryStreamPage.astro（从圣经页整页搬来，标记/脚本/样式没动，只换数据源）+ [stream].astro 动态路由 + utils/memory-stream.ts + 分块接口 /<id>/chunk/<n>.json。数据在 src/data/memory/<id>/：stream.json 管标题/地址/时间轴，days/<日期>.json 一天一个文件（编辑器和机器人以后写同一种，互不覆盖）。先给 /dreamlogic（冰室梦日记）和 /oishiimainichi（域主今天吃什么）两个空页，首页那两颗按钮已经接上。\n\n验：astro build 192 页通过；site-smoke 193/193；两个新页无 JS 报错、分块接口返回空 html、手机不横向溢出；1440/390 截图看过。圣经页和编辑器这一轮没动。"
+      "text": "首页「涣源溪水钟」拆左右两栏：左日历（翻页器在左栏右上、挤不下时换第二行；「今天依然是等待篠雨的一天」挪到左栏左下角），右「日常记录」按钮（铃忆原来那颗胶囊原样挪过来，只把宽度改成占满右栏；后两颗头图先空着占位，加多了在栏里滚、卡片不撑高）。列宽/间距/分隔线和曼沫砾总线一致。\n\n新增「记忆流页面」类型：components/MemoryStreamPage.astro（从圣经页整页搬来，标记/脚本/样式没动，只换数据源）+ [stream].astro 动态路由 + utils/memory-stream.ts + 分块接口 /<id>/chunk/<n>.json；数据在 src/data/memory/<id>/，stream.json 管标题/地址/时间轴，days/<日期>.json 一天一个文件。先给 /dreamlogic、/oishiimainichi 两个空页。\n\n铃忆的冰室日记 /huaya/01nikki 整页换成记忆流：一条 = 一篇手记，正文那行字就是去 /notes/<slug>/ 的链接，不另存一份正文（机器人传一篇手记进来，这一页就多一条）。它住在版块树里，分块和检索索引仍挂在自己的根地址（/01nikki/chunk/<n>.json、/01nikki.json —— 原来照抄圣经的 /bellie.json 会让搜索一条都命不中，已换掉）。日期头不插（一天一条，日期本来就写在每条上），标题不参与成员名自动链接。\n\n验：astro build 192 页；site-smoke 193/193；新写的 tools/checks/memory-stream-check.mjs 34/34（块数 = 手记数、正文 = 标题、上翻补全、搜索只命中那一天、点一条进手记、两个空页还是空的）；day-claim-check 46/46（① 段改成找右栏那颗按钮，原来找的是搬走的 .cal__diary）。编辑器面板还没做。"
     }
   ]
 }

@@ -35,6 +35,28 @@ export interface MemoryStreamConfig {
   route: string;
   /** 左边挂哪条时间轴（留空 = 不挂） */
   timelineId: string;
+  /**
+   * 分块接口挂在哪个根地址下（默认就是 id）。
+   *
+   * 页面自己可以住在别处（铃忆的冰室日记住在 /huaya/01nikki/，那是大板块树里的一页），
+   * 但分块接口不必跟着搬进树里 —— 那样要给 /[board]/[dir]/chunk/ 再开一条路由。
+   * 所以接口统一走「一个根地址 + /chunk/<n>.json」：这一页的接口在 /01nikki/chunk/。
+   */
+  chunkId: string;
+  /**
+   * 数据从哪来：
+   *   `days`（默认）—— src/data/memory/<id>/days/*.json，一条条手写 / 机器人投递；
+   *   `notes`       —— 直接从站里的手记（src/content/notes）长出来，一块 = 一篇手记。
+   * 后者是给铃忆的冰室日记用的：机器人往 content 里传一篇手记，这一页自动就多一块，
+   * 不用再把正文抄进第二份数据（抄了就会不同步）。
+   */
+  source: 'days' | 'notes';
+  /** source=notes：只要 subs 里有这一项的手记（和版块页收文章的规矩完全一样） */
+  notesSub: string;
+  /** source=notes：这些块署名给谁（成员名 / 群名片 / QQ 号都行，认不出就用原文） */
+  author: string;
+  /** 要不要在换日的时候插一行日期（一天一块的日记不用插，日期本来就写在每条上） */
+  dayHeads: boolean;
 }
 
 export interface MemoryEntry {
@@ -129,6 +151,8 @@ interface Loaded {
 
 const ROOT = path.join(process.cwd(), 'src', 'data', 'memory');
 const CHUNK = 20;
+/** 开发模式下连草稿一起收（和 utils/content.ts 一个规矩），正式构建不要草稿 */
+const SHOW_DRAFTS = import.meta.env.DEV;
 
 let cache: Map<string, Loaded> | null = null;
 
@@ -180,6 +204,91 @@ function readDays(dir: string): MemoryEntry[] {
   return out;
 }
 
+/**
+ * 从手记里长出来的记忆流（铃忆的冰室日记）。
+ *
+ * 为什么读文件而不走 astro:content：这一层是**同步**的（分块接口也要用），
+ * 而 getCollection 是异步的；并且它只认 `astro:content` 这个虚拟模块，
+ * 放在 utils 里会被 tools/ 那些脚本也间接拖进来。手记的 frontmatter 形状很固定
+ * （机器人写的平铺键值对），按行读就够了，不为了几个字段引一个 YAML 解析器。
+ */
+function readNotes(sub: string, author: string): MemoryEntry[] {
+  const dir = path.join(process.cwd(), 'src', 'content', 'notes');
+  let files: string[] = [];
+  try {
+    files = fs.readdirSync(dir).filter((f) => f.endsWith('.md'));
+  } catch {
+    return [];
+  }
+  const member = resolveMember(author);
+  const out: MemoryEntry[] = [];
+  for (const f of files) {
+    const fm = readNoteFrontmatter(path.join(dir, f));
+    if (!fm) continue;
+    if (fm.draft && !SHOW_DRAFTS) continue;
+    if (!fm.subs.includes(sub)) continue;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fm.date)) continue;
+    const slug = f.replace(/\.md$/, '');
+    out.push({
+      id: `n${slug}`,
+      date: fm.date,
+      /* 手记没有「几点」这件事，页面上的时间就只写日期 */
+      time: '',
+      text: fm.title,
+      comment: '',
+      link: `/notes/${slug}/`,
+      /* 没有 linkText = 正文那行字自己就是去手记的链接 */
+      linkText: '',
+      /*
+        封面不搬进来：手记的封面是那张「群聊报告卡」，竖着占一整屏，
+        一天一张堆在流里就没法一条条看了（站长要的是「正文 = 文章链接」）。
+        要看图点进手记，那儿本来就有。
+      */
+      images: [],
+      memberIds: member ? [member.id] : [],
+      rawName: member ? member.name : author,
+      sender: author,
+    });
+  }
+  return out;
+}
+
+interface NoteFront {
+  title: string;
+  date: string;
+  cover: string;
+  draft: boolean;
+  subs: string[];
+}
+
+function readNoteFrontmatter(file: string): NoteFront | null {
+  let raw = '';
+  try {
+    raw = fs.readFileSync(file, 'utf8');
+  } catch {
+    return null;
+  }
+  const block = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/.exec(raw);
+  if (!block) return null;
+  const fm = block[1];
+  const val = (key: string): string => {
+    const m = new RegExp(`^${key}:[ \\t]*(.*)$`, 'm').exec(fm);
+    return m ? m[1].trim().replace(/^['"]|['"]$/g, '') : '';
+  };
+  const subs = val('subs')
+    .replace(/^\[|\]$/g, '')
+    .split(',')
+    .map((s) => s.trim().replace(/^['"]|['"]$/g, ''))
+    .filter(Boolean);
+  return {
+    title: val('title'),
+    date: val('date'),
+    cover: val('cover'),
+    draft: val('draft') === 'true',
+    subs,
+  };
+}
+
 function loadAll(): Map<string, Loaded> {
   if (cache) return cache;
   cache = new Map();
@@ -206,13 +315,22 @@ function loadAll(): Map<string, Loaded> {
       raw = {};
     }
     const id = str(raw.id) || dir;
+    const source: 'days' | 'notes' = str(raw.source) === 'notes' ? 'notes' : 'days';
     const config: MemoryStreamConfig = {
       id,
       title: str(raw.title) || id,
       route: str(raw.route) || `/${id}/`,
       timelineId: str(raw.timelineId),
+      chunkId: str(raw.chunkId) || id,
+      source,
+      notesSub: str(raw.notesSub),
+      author: str(raw.author),
+      /* 默认插日期头（和精华 / 圣经一样）；只有说明确关掉才不插 */
+      dayHeads: raw.dayHeads !== false,
     };
-    const entries = readDays(path.join(base, 'days'))
+    const entries = (
+      source === 'notes' ? readNotes(config.notesSub, config.author) : readDays(path.join(base, 'days'))
+    )
       /* 和精华 / 圣经一条规则：从早到晚（`${date} ${time}` 升序，同刻按 id） */
       .sort(
         (a, b) =>
@@ -228,6 +346,22 @@ function loadAll(): Map<string, Loaded> {
 
 export function listMemoryStreams(): MemoryStreamConfig[] {
   return [...loadAll().values()].map((v) => v.config);
+}
+
+/** 只住在根地址上（`/<id>/`）的那些 —— `pages/[stream].astro` 只给它们建页面 */
+export function rootMemoryStreams(): MemoryStreamConfig[] {
+  return listMemoryStreams().filter((c) => c.route === `/${c.id}/`);
+}
+
+/**
+ * 这个地址是不是某个记忆流页的家。
+ *
+ * 铃忆的冰室日记住在 `/huaya/01nikki/`（大板块树里的一页），
+ * 由大板块那条路由在生成页面时来问一句「这一页要不要按记忆流渲染」。
+ */
+export function memoryStreamByRoute(url: string): MemoryStreamConfig | undefined {
+  const want = url.endsWith('/') ? url : `${url}/`;
+  return listMemoryStreams().find((c) => c.route === want);
 }
 
 export function memoryConfig(id: string): MemoryStreamConfig | undefined {
@@ -312,20 +446,31 @@ export function memoryEntryHtml(e: MemoryEntry, params: Map<string, number>): st
   for (const img of e.images) {
     out.push(`<p class="salon__pic"><img src="${esc(variantUrl(img, 800))}" alt="" loading="lazy" decoding="async"></p>`);
   }
-  if (e.text) out.push(`<blockquote class="salon__text">${esc(e.text)}</blockquote>`);
+  /*
+    正文那一段。
+    给了 link、又没给 linkText 的时候，**这段字自己就是去那边的链接**
+    （铃忆的冰室日记：一块 = 一篇手记，那块的字就是手记标题，点进去读全文）；
+    这不是新加的说明文字，就是这一条自己的正文换了个可点的样子。
+  */
+  if (e.text) {
+    const body =
+      e.link && !e.linkText
+        ? `<a class="salon__to" href="${esc(e.link)}">${esc(e.text)}</a>`
+        : esc(e.text);
+    out.push(`<blockquote class="salon__text">${body}</blockquote>`);
+  }
   if (e.comment) out.push(`<p class="salon__comment">${esc(e.comment)}</p>`);
-  if (e.link) {
-    out.push(
-      `<a class="salon__go" href="${esc(e.link)}">${esc(e.linkText || '打开')}</a>`
-    );
+  if (e.link && e.linkText) {
+    out.push(`<a class="salon__go" href="${esc(e.link)}">${esc(e.linkText)}</a>`);
   }
 
   out.push('</article>');
   return out.join('');
 }
 
-/** 日期头（换了一天就插一个；跨簇才不漏不重） */
-function headsOf(entries: MemoryEntry[], i: number): string {
+/** 日期头（换了一天就插一个；跨簇才不漏不重）。一天一块的那种页面不插（dayHeads: false） */
+function headsOf(entries: MemoryEntry[], i: number, on: boolean): string {
+  if (!on) return '';
   const e = entries[i];
   const prev = i > 0 ? entries[i - 1] : undefined;
   if (prev && prev.date === e.date) return '';
@@ -334,9 +479,10 @@ function headsOf(entries: MemoryEntry[], i: number): string {
 
 export function memoryRangeHtml(id: string, from: number, to: number, params: Map<string, number>): string {
   const entries = memoryEntries(id);
+  const heads = loadAll().get(id)?.config.dayHeads !== false;
   const out: string[] = [];
   for (let i = Math.max(0, from); i < Math.min(entries.length, to); i += 1) {
-    out.push(headsOf(entries, i));
+    out.push(headsOf(entries, i, heads));
     out.push(memoryEntryHtml(entries[i], params));
   }
   return out.join('');

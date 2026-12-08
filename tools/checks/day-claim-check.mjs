@@ -10,7 +10,7 @@
  *     类似索引的页面处 可以查看这一天对应的所有文章」
  *
  * 这份脚本按三段验，每一段都用"真的东西"：
- *   ① **真实构建**：首页那颗胶囊在不在、位置对不对、头像有没有真的加载出来、点得通；
+ *   ① **真实构建**：首页那颗「铃忆的冰室日记」在不在、位置对不对、头像有没有真的加载出来、点得通；
  *      认领了的那一天在日历上是不是真的可点、点下去是不是真的落到那篇文章上、
  *      没认领的那天点不动。
  *   ② **多篇认领同一天**：往一份**临时副本**里塞第二篇同一天的文章、重新构建，
@@ -203,44 +203,59 @@ await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true });
 await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 
 /* ================================================================
- * ① 真实构建：胶囊 + 认领的那一天
+ * ① 真实构建：那颗「铃忆的冰室日记」+ 认领的那一天
  * ================================================================ */
-console.log('\n================ ① 首页：左下角那颗胶囊 ================');
+console.log('\n================ ① 首页：右边那一栏里的「铃忆的冰室日记」 ================');
 await cdp.open('/');
 const pill = await cdp.ev(`(() => {
   const card = document.querySelector('.cal');
-  const a = document.querySelector('.cal__diary');
-  if (!card || !a) return { ok: false };
+  const right = card && card.querySelector('.cal__right');
+  const left = card && card.querySelector('.cal__left');
+  /*
+    2026-12 改版：这颗胶囊从卡片左下角挪到右边的「日常记录」一列
+    （和「冰室梦日记」「域主今天吃什么」排在一起），样子不变。
+    所以这里按**文字**找它，不写死类名里的位置。
+  */
+  const a = [...(card ? card.querySelectorAll('.cal__rec') : [])]
+    .find((el) => (el.textContent || '').includes('铃忆的冰室日记'));
+  if (!card || !right || !left || !a) return { ok: false };
   const cr = card.getBoundingClientRect();
+  const rr = right.getBoundingClientRect();
+  const lr = left.getBoundingClientRect();
   const r = a.getBoundingClientRect();
   const img = a.querySelector('img');
   const box = document.querySelector('.cal__today')?.getBoundingClientRect() ?? null;
+  const apart = box
+    ? r.right <= box.left || r.left >= box.right || r.bottom <= box.top || r.top >= box.bottom
+    : null;
   return {
     ok: true,
     href: a.getAttribute('href'),
-    text: (a.querySelector('.cal__diaryText')?.textContent || '').trim(),
-    title: a.getAttribute('title') || '',
+    text: (a.querySelector('.cal__recLabel')?.textContent || '').trim(),
     face: !!img, faceLoaded: !!img && img.naturalWidth > 0, faceW: img ? Math.round(img.naturalWidth) : 0,
-    leftOfCard: Math.round(r.left - cr.left), bottomGap: Math.round(cr.bottom - r.bottom),
+    inRightCol: r.left >= rr.left - 1 && r.right <= rr.right + 1,
+    rightOfCalendar: r.left >= lr.right - 1,
+    width: Math.round(r.width), height: Math.round(r.height),
     cardW: Math.round(cr.width), cardH: Math.round(cr.height),
-    inLeftHalf: r.left + r.width / 2 < cr.left + cr.width / 2,
-    overlapsToday: box ? !(r.right <= box.left || r.left >= box.right) : null,
+    overlapsToday: apart === null ? null : !apart,
     todayText: (document.querySelector('.cal__today')?.textContent || '').trim().slice(0, 20),
   };
 })()`);
 info(`胶囊：${JSON.stringify(pill)}`);
-check('★ 涣源溪水钟卡片左下角真有一颗胶囊', pill.ok === true);
-check('★ 它挂在**左下角**（在卡片左半边、贴着底边）',
-  pill.inLeftHalf === true && pill.bottomGap >= 0 && pill.bottomGap <= 24,
-  `左边距 ${pill.leftOfCard}px、离底 ${pill.bottomGap}px`);
-check('★ 右边写的是「铃忆的冰室日记」', pill.text === '铃忆的冰室日记', pill.text);
+check('★ 涣源溪水钟卡片右边真有一颗「铃忆的冰室日记」', pill.ok === true);
+check('★ 它挂在右边那一栏里（在日历右侧、不出卡片）',
+  pill.inRightCol === true && pill.rightOfCalendar === true,
+  `宽 ${pill.width}px、高 ${pill.height}px / 卡片 ${pill.cardW}×${pill.cardH}`);
+check('★ 上面写的是「铃忆的冰室日记」', pill.text === '铃忆的冰室日记', pill.text);
 check('★ 点它去 /huaya/01nikki', pill.href === '/huaya/01nikki', String(pill.href));
 check('★★ 头像真的加载出来了（不是空圈）', pill.face === true && pill.faceLoaded === true, `${pill.faceW}px`);
-check('★ 它没有和右下角「今天」那个小框叠在一起', pill.overlapsToday === false,
+check('★ 它没有和左下角「今天」那个小框叠在一起', pill.overlapsToday === false,
   `今天那框：${pill.todayText}`);
 
 // 真的点一下 → 落到那一页
-const clicked = await realClick(`document.querySelector('.cal__diary')`);
+const clicked = await realClick(
+  `[...document.querySelectorAll('.cal__rec')].find((el) => (el.textContent || '').includes('铃忆的冰室日记'))`
+);
 /* 版块数据里那一页的地址是 `/huaya/01nikki`（不带尾斜杠），
    GitHub Pages 会 301 到 `/huaya/01nikki/`；本机的静态服务器直接把目录里的
    index.html 端出来、不改地址。所以两种都算对。 */

@@ -9,10 +9,12 @@
  */
 import BoardLayout from '../../layouts/BoardLayout.astro';
 import NodeView from '../../components/NodeView.astro';
+import MemoryStreamPage from '../../components/MemoryStreamPage.astro';
 import site from '../../site.config';
 import { flattenBoards, urlSegs, type BoardNode } from '../../utils/boards';
 import { nodePageData } from '../../utils/boardPage';
 import { pageTimeline, refParam } from '../../utils/timelines';
+import { memoryStreamByRoute } from '../../utils/memory-stream';
 
 export async function getStaticPaths() {
   const all = flattenBoards(site.homeBoards as BoardNode[]);
@@ -81,23 +83,34 @@ if (timelineDefault === null && timeline) {
   也不会出现"填了 theme 但没放块"这种半吊子状态。
 */
 const cistern = data.page.some((b) => b.type === 'cistern');
+
+/*
+  这一页是不是某个「记忆流」的家（铃忆的冰室日记：/huaya/01nikki/）。
+  是的话整页交给 MemoryStreamPage 渲染 —— 它自带整屏高的时间轴 / 成员栏，
+  塞在 BoardLayout 的正文流里是摆不开的。地址不变、树里的节点也不动。
+*/
+const stream = memoryStreamByRoute(url);
 ---
 
-<BoardLayout
-  title={data.title}
-  image={data.image}
-  backHref={backHref}
-  backLabel={backLabel}
-  timeline={timeline}
-  timelineDefault={timelineDefault}
-  cistern={cistern}
->
-  <NodeView
-    trail={data.trail}
-    children={data.children}
-    posts={data.posts}
-    layout={data.layout}
-    page={data.page}
+{stream ? (
+  <MemoryStreamPage config={stream} />
+) : (
+  <BoardLayout
+    title={data.title}
+    image={data.image}
+    backHref={backHref}
+    backLabel={backLabel}
     timeline={timeline}
-  />
-</BoardLayout>
+    timelineDefault={timelineDefault}
+    cistern={cistern}
+  >
+    <NodeView
+      trail={data.trail}
+      children={data.children}
+      posts={data.posts}
+      layout={data.layout}
+      page={data.page}
+      timeline={timeline}
+    />
+  </BoardLayout>
+)}

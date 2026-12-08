@@ -44,7 +44,10 @@ const chunkTotal = memoryChunkCount(config.id);
 const lastChunk = memoryLastChunk(config.id);
 /** 嵌进页面的索引表：[id, 轴上的位置, 簇号] */
 const indexJson = memoryIndexJson(config.id, params);
-const chunkBase = withBase(config.route);
+/* 分块接口挂在根地址上（不一定等于本页地址，见 MemoryStreamConfig.chunkId） */
+const chunkBase = withBase(`/${config.chunkId}/`);
+/** 全表检索索引（搜索 / 成员置顶用）：和分块同一处根地址，`/<chunkId>.json` */
+const searchIndexUrl = withBase(`/${config.chunkId}.json`);
 /** 标记是从 bellie 那份拷来的，里面写的是 `chunkHtml(lastChunk, params)`；这里补上 id */
 const chunkHtml = (n: number, p: Map<string, number>) => memoryChunkHtml(config.id, n, p);
 
@@ -64,6 +67,7 @@ const salonEmpty = '';
     data-salon
     data-base={import.meta.env.BASE_URL}
     data-chunk-base={chunkBase}
+    data-index-json={searchIndexUrl}
     data-total={total}
     data-chunk-total={chunkTotal}
     data-chunk-last={lastChunk}
@@ -87,7 +91,8 @@ const salonEmpty = '';
         —— 用户说不需要，删掉了（连带上面那些数字也一起删）。
       */}
       <header class="salon__head">
-        <h1 class="salon__title">{salonTitle}</h1>
+        {/* 标题不参与成员名自动链接（`data-nomem`）：标题就是标题，不要在里面长出名片 */}
+        <h1 class="salon__title" data-nomem>{salonTitle}</h1>
       </header>
 
       {/*
@@ -884,9 +889,12 @@ const salonEmpty = '';
         ⚠ 2026-11-21 改：这一行原来是从 salon.astro 拷过来的 `/salon.json` ——
         那是**精华**的索引（833 条 e0xxx），圣经页拿它去筛自己的 b2026… 条目，
         一个 id 都对不上：一搜就把整页搜空，点亮两个成员也永远置顶不出东西。
-        圣经自己的索引在 `/bellie.json`（`entries` 那一栏，比精华多条 `comment`）。
+
+        2026-12-08：记忆流页也走这条路，索引由每一页自己出（`/<chunkId>.json`，
+        见 pages/[stream].json.ts）—— 不能再写死 `/bellie.json`，
+        否则日记页会拿圣经的 id 去比，同样一搜就空。
       */
-      const res = await fetch(`${BASE.replace(/\/$/, '')}/bellie.json`);
+      const res = await fetch(salon?.dataset.indexJson || `${BASE.replace(/\/$/, '')}/bellie.json`);
       if (!res.ok) return;
       const json = (await res.json()) as {
         entries?: {
@@ -1979,5 +1987,21 @@ const salonEmpty = '';
   :global(.salon__go:focus-visible) {
     color: #fff;
     border-bottom-color: #ff4fa3;
+  }
+
+  /*
+    正文自己就是链接的那一种（铃忆的冰室日记：那块的字就是手记标题）。
+    长得和普通正文一样，只是悬停时底下浮出一条虚线 —— 不额外加任何字。
+  */
+  :global(.salon__to) {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px dashed transparent;
+    transition: border-bottom-color 120ms ease, color 120ms ease;
+  }
+  :global(.salon__to:hover),
+  :global(.salon__to:focus-visible) {
+    color: #fff;
+    border-bottom-color: rgba(255, 120, 190, 0.75);
   }
 </style>

@@ -9,10 +9,15 @@
  * 加一个新页面 = 加一个目录（编辑器以后会做这件事），重建一次就多一个地址。
  */
 import MemoryStreamPage from '../components/MemoryStreamPage.astro';
-import { listMemoryStreams, type MemoryStreamConfig } from '../utils/memory-stream';
+import { rootMemoryStreams, type MemoryStreamConfig } from '../utils/memory-stream';
 
+/*
+  只有**住在根地址上**的（`/dreamlogic/`、`/oishiimainichi/`）由这里建页面。
+  住在别的地址上的（铃忆的冰室日记在 /huaya/01nikki/）由那条路由自己认领，
+  这里再建一次就是同一个地址两页。
+ */
 export function getStaticPaths() {
-  return listMemoryStreams().map((config) => ({
+  return rootMemoryStreams().map((config) => ({
     params: { stream: config.id },
     props: { config },
   }));
