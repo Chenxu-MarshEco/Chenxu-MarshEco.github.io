@@ -18,6 +18,7 @@ import widgets from '../data/home-widgets.json';
 import site from '../site.config';
 import { flattenBoards, type BoardNode, type FlatNode } from '../utils/boards';
 import { calendarDayLinks } from '../utils/day-pages';
+import { variantUrl } from '../utils/images';
 import { withBase } from '../utils/url';
 
 interface CalEvent {
@@ -50,6 +51,7 @@ const dayLinks = await calendarDayLinks();
   2026-12 改版：这颗胶囊从卡片左下角挪到右边的「日常记录」一列（见下面 records）。
 */
 const DIARY_ID = 'page-muu0iohn';
+const DIARY_AVATAR = '/img/uploads/20261006-1735-9a1f-lingyi.jpg';
 const flatBoards = flattenBoards(site.homeBoards as BoardNode[]);
 const diaryNode = flatBoards.find((f) => f.node.id === DIARY_ID);
 
@@ -66,20 +68,25 @@ const diaryNode = flatBoards.find((f) => f.node.id === DIARY_ID);
 */
 const RECORD_TITLES = ['冰室梦日记', '域主今天吃什么'];
 
-/** 一条记录卡：有页面就出链接，没页面就只出名字 */
+/**
+ * 一条记录按钮：铃忆那颗用回它原来的头像（就是原来左下角那颗胶囊的头像），
+ * 另外两条**头图先空着占位**（页面和头像都还没做）；以后节点上有 image 就自动用上。
+ */
 function recordOf(entry: FlatNode | undefined, fallbackTitle: string, fallbackHref = '') {
   const node = entry?.node;
   const url = entry?.url || fallbackHref || '';
   const external = !!entry?.external;
+  const image = String(node?.image ?? '').trim();
   return {
     title: String(node?.title ?? '').trim() || fallbackTitle,
     href: url ? (external ? url : withBase(url)) : '',
     external,
+    avatar: image ? variantUrl(image, 400) : null,
   };
 }
 
 const records = [
-  recordOf(diaryNode, '铃忆的冰室日记', '/huaya/01nikki'),
+  { ...recordOf(diaryNode, '铃忆的冰室日记', '/huaya/01nikki'), avatar: variantUrl(DIARY_AVATAR, 400) },
   ...RECORD_TITLES.map((t) =>
     recordOf(
       flatBoards.find((f) => String(f.node.title ?? '').trim() === t),
@@ -159,10 +166,20 @@ const cisternHref = withBase(cisternNode?.url || '/memoriterminalcistern');
                   data-nomem
                   {...r.external ? { target: '_blank', rel: 'noopener' } : {}}
                 >
+                  {r.avatar ? (
+                    <img class="cal__recFace" src={r.avatar} alt="" loading="lazy" decoding="async" />
+                  ) : (
+                    <span class="cal__recFace cal__recFace--empty" aria-hidden="true" />
+                  )}
                   <span class="cal__recLabel">{r.title}</span>
                 </a>
               ) : (
                 <span class="cal__rec cal__rec--soon">
+                  {r.avatar ? (
+                    <img class="cal__recFace" src={r.avatar} alt="" loading="lazy" decoding="async" />
+                  ) : (
+                    <span class="cal__recFace cal__recFace--empty" aria-hidden="true" />
+                  )}
                   <span class="cal__recLabel">{r.title}</span>
                 </span>
               )}
@@ -411,63 +428,61 @@ const cisternHref = withBase(cisternNode?.url || '/memoriterminalcistern');
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
+    gap: 0.4rem;
   }
-  /* 一张「日常记录」卡：和花娅远位面里那些小按钮同一套皮，只是更窄 */
+  /*
+    一颗「日常记录」按钮（2026-12 用户：「原比例原封不动，只需要长度和右边板块稍微适配」）。
+    尺寸/字号/圆角全照原来左下角那颗「铃忆的冰室日记」胶囊：22px 圆头像 + 0.74rem 字 +
+    999px 圆角 + 同色描边；只把宽度从 max-width: 9.5rem 改成占满右栏（100%）。
+  */
   .cal__rec {
-    position: relative;
     display: flex;
     align-items: center;
-    justify-content: center;
-    overflow: hidden;
+    gap: 0.34rem;
     width: 100%;
-    min-height: 52px;
-    padding: 0.45rem 0.5rem;
-    border-radius: 9px;
-    border: 1px solid rgba(255, 120, 190, 0.4);
-    background: rgba(60, 8, 82, 0.5);
-    text-align: center;
+    min-width: 0;
+    padding: 0.15rem 0.6rem 0.15rem 0.2rem;
+    border: 1px solid rgba(255, 120, 190, 0.45);
+    border-radius: 999px;
+    background: rgba(24, 3, 36, 0.9);
+    color: #ffd9ef;
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    line-height: 1.5;
     text-decoration: none;
-    color: #ffe6f6;
-    transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
-  }
-  .cal__recLabel {
-    position: relative;
-    z-index: 1;
-    max-width: 100%;
-    font-size: 0.8rem;
-    line-height: 1.35;
-    letter-spacing: 0.02em;
-    overflow-wrap: anywhere;
-    text-wrap: balance;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
+    white-space: nowrap;
     overflow: hidden;
-    text-shadow: 0 1px 6px rgba(10, 0, 18, 0.9), 0 0 16px rgba(10, 0, 18, 0.7);
+    transition: border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   }
   a.cal__rec:hover,
   a.cal__rec:focus-visible {
-    border-color: #ffb3dd;
     color: #fff;
-    transform: translateY(-1px);
+    border-color: rgba(255, 120, 190, 0.9);
+    box-shadow: 0 0 14px rgba(255, 79, 163, 0.45);
   }
-  a.cal__rec:hover {
-    background: rgba(212, 0, 123, 0.72);
+  .cal__recFace {
+    width: 22px;
+    height: 22px;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid rgba(255, 120, 190, 0.6);
+    background: #2a0a3a;
+  }
+  /* 还没做头图的那两颗：先占住 22px 的位置（虚线圈，不画别的东西） */
+  .cal__recFace--empty {
+    border-style: dashed;
+    border-color: rgba(255, 120, 190, 0.35);
+    background: rgba(24, 3, 36, 0.9);
+  }
+  .cal__recLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
   }
   /* 还没建页面的那两条：样子一样，只是点不动（鼠标也不是手指） */
   .cal__rec--soon {
     cursor: default;
-    color: rgba(255, 230, 246, 0.86);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .cal__rec {
-      transition: none;
-    }
-    a.cal__rec:hover {
-      transform: none;
-    }
   }
 
   .cal__head {
