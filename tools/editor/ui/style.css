@@ -5394,14 +5394,14 @@ body.pblock-dragging * {
 
 /* ---------------- 记忆流面板（src/data/memory/<id>/，2026-12-08） ----------------
    左：页面清单；右：这一页的字段 + 块。窄屏叠起来。 */
-.wmem {
+.wmem__layout {
   display: grid;
   grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
   gap: 12px;
   align-items: start;
 }
 @media (max-width: 860px) {
-  .wmem {
+  .wmem__layout {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -5505,4 +5505,20 @@ body.pblock-dragging * {
   .wmem__line {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* 记忆流面板：地址链接 + 「这一页的设置」那块可折叠的壳 */
+.wmem__link {
+  color: var(--accent);
+  text-decoration: none;
+  word-break: break-all;
+}
+.wmem__link:hover {
+  text-decoration: underline;
+}
+.wmem__meta {
+  margin-top: 12px;
+}
+.wmem__meta > summary {
+  cursor: pointer;
 }

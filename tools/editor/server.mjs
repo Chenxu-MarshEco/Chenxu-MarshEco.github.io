@@ -2570,6 +2570,7 @@ async function handleApi(req, res, url) {
     详见下面 handleMemory 的注释。
   */
   if (route.startsWith('/api/memory')) return handleMemory(req, res, route);
+  if (route.startsWith('/api/bellie')) return handleBellie(req, res, route);
 
   /*
     页面模版：列表（?id=xxx 取某一份的完整 blocks）/ 保存 / 删除 / 改名。
@@ -6024,6 +6025,110 @@ function cleanMemoryEntry(raw) {
   /* 和站点那边一条规则：正文 / 链接 / 图片 一样都没有的，不写进去（写了页面也不显示） */
   if (!entry.text && !entry.link && !entry.images.length) return null;
   return entry;
+}
+
+/* ------------------------------------------------------------------
+   铃忆圣经（2026-12-08，搬进「记忆流」面板）
+
+   数据：`src/data/bellie/days/<日期>.json`，一天一个文件，**只由机器人 lingyi 写**
+   （仓库根目录那份 `铃忆投递指引.md` 是给机器人看的）。所以这条 API 的形状和
+   记忆流那边一模一样：读是一天的清单，写只写"这一天"一个文件 ——
+   编辑器改一天，不至于把机器人刚投的另一天冲掉。
+
+   两条已知的"页面上比这里多"：① 群总结里那五条金句会在构建时并进圣经
+   （`src/utils/bellie.ts` + `tools/bellie/summary.mjs`），本 API 不读它；
+   ② 构建时还会查重（`tools/bellie/dedupe.mjs`）。这两件事都不在这里做，
+   面板上只显示天文件里的原始内容。
+   ------------------------------------------------------------------ */
+const BELLIE_DAYS = path.join(PROJECT_ROOT, 'src', 'data', 'bellie', 'days');
+
+async function readBellieDays() {
+  const out = [];
+  let files = [];
+  try {
+    files = (await fs.readdir(BELLIE_DAYS)).filter((f) => f.endsWith('.json'));
+  } catch {
+    return out;
+  }
+  for (const f of files.sort()) {
+    let day = null;
+    try {
+      day = JSON.parse(await fs.readFile(path.join(BELLIE_DAYS, f), 'utf8'));
+    } catch {
+      continue;
+    }
+    const date = MEMORY_DAY.test(f.slice(0, 10)) ? f.slice(0, 10) : String(day?.date || '');
+    if (!MEMORY_DAY.test(date)) continue;
+    out.push({ date, entries: Array.isArray(day?.entries) ? day.entries : [] });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** 一条圣经：只有 时刻 / 正文 / 评语 / 署名（站点那边按名字认成员） */
+function cleanBellieEntry(raw) {
+  const str = (v) => String(v ?? '').trim();
+  const entry = {
+    time: str(raw?.time),
+    text: str(raw?.text),
+    comment: str(raw?.comment),
+    name: str(raw?.name),
+  };
+  if (!entry.text) return null;
+  return entry;
+}
+
+async function handleBellie(req, res, route) {
+  if (!route.startsWith('/api/bellie')) return false;
+
+  if (route === '/api/bellie' && req.method === 'GET') {
+    const salon = await readSalon().catch(() => ({ members: [] }));
+    return sendJson(res, 200, {
+      ok: true,
+      /* 署名那个下拉用它（成员名就是站点上认人的那套写法） */
+      members: (salon.members ?? []).map((m) => ({ id: String(m.id || ''), name: String(m.name || '') })),
+      days: await readBellieDays(),
+    });
+  }
+
+  if (route === '/api/bellie' && req.method === 'POST') {
+    const payload = await readBody(req);
+    const action = String(payload?.action || 'saveDay');
+    const date = String(payload?.date || '').trim();
+    if (!MEMORY_DAY.test(date)) throw httpError(400, `日期要写成 2026-12-08 这样：${date}`);
+    const file = path.join(BELLIE_DAYS, `${date}.json`);
+
+    if (action === 'deleteDay') {
+      await fs.rm(file, { force: true });
+    } else {
+      const entries = (Array.isArray(payload?.entries) ? payload.entries : []).map(cleanBellieEntry).filter(Boolean);
+      if (!entries.length) {
+        await fs.rm(file, { force: true });
+      } else {
+        await fs.mkdir(BELLIE_DAYS, { recursive: true });
+        try {
+          await fs.copyFile(file, `${file}.bak`);
+        } catch {
+          /* 第一次写这一天 */
+        }
+        await fs.writeFile(file, `${JSON.stringify({ date, entries }, null, 2)}\n`, 'utf8');
+      }
+    }
+
+    /* 记「近期更新」：这一页是铃忆的冰室圣经 */
+    await noteEdit({ href: '/bellie/', title: '铃忆的冰室圣经' });
+
+    let built = false;
+    let output = '';
+    try {
+      await runBuild();
+      built = true;
+    } catch (err) {
+      output = String(err?.message || err);
+    }
+    return sendJson(res, 200, { ok: true, built, output, days: await readBellieDays() });
+  }
+
+  return false;
 }
 
 async function handleMemory(req, res, route) {

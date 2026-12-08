@@ -153,7 +153,7 @@ try {
     ['home', '首页卡片', '首页上每一张卡'],
     ['about', '关于我', '小圆片'],
     ['ice-chart', '冰山图', '完备标识'],
-    ['essences', '精华', '冰室精华'],
+    ['memory', '记忆流', '一天一块'],
     ['members', '成员', '成员 id'],
   ];
   const panels = {};
@@ -1144,6 +1144,56 @@ try {
   check('★ 时间轴面板里有「天数前面那句话」这一项（时间轴底部那句「xxxxx N 天」的前半句）',
     tlTotalUi.has === true && /比如/.test(tlTotalUi.placeholder || ''),
     JSON.stringify({ 占位: tlTotalUi.placeholder, 说明: (tlTotalUi.hint || '').slice(0, 50), 面板字段: tlTotalUi.labels.slice(0, 8) }));
+
+  /* ---------- ⑫ 记忆流面板：精华 + 圣经 + 记忆流页面 全在这一份清单里 ---------- */
+  const memPanel = await cdp.ev(`(async () => {
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    await window.__openWs('memory');
+    await sleep(1600);
+    const host = document.getElementById('memory-editor');
+    const items = [...host.querySelectorAll('.wmem__item')].map((b) => b.textContent.replace(/\s+/g, ' ').trim());
+    const active = (host.querySelector('.wmem__item.is-active') || {}).textContent || '';
+    const count = (host.querySelector('.wess__count') || {}).textContent || '';
+    const rows = host.querySelectorAll('.wess__row').length;
+    /* 点第一行的「编辑」→ 看表单是不是精华那一张 */
+    const edit = [...host.querySelectorAll('.wess__row .wess__ops button')].find((b) => b.textContent.trim() === '编辑');
+    if (edit) edit.click();
+    await sleep(500);
+    const form = host.querySelector('.wess__form');
+    const formRows = form ? [...form.querySelectorAll('.wrow__label')].map((l) => l.textContent.trim()) : [];
+    const memberCells = form ? form.querySelectorAll('.wess__member').length : 0;
+    const formTitle = form ? (form.querySelector('.wbox__title') || {}).textContent : '';
+    if (form) [...form.querySelectorAll('button')].filter((b) => b.textContent.trim() === '取消').forEach((b) => b.click());
+    /* 切到圣经 */
+    const bel = [...host.querySelectorAll('.wmem__item')].find((b) => b.textContent.includes('铃忆圣经'));
+    if (bel) bel.click();
+    await sleep(1200);
+    const belCount = (host.querySelector('.wess__count') || {}).textContent || '';
+    const belRows = host.querySelectorAll('.wess__row').length;
+    const belFirst = (host.querySelector('.wess__row') || {}).textContent || '';
+    /* 切到铃忆的冰室日记（手记那一种，只读） */
+    const diary = [...host.querySelectorAll('.wmem__item')].find((b) => b.textContent.includes('冰室日记'));
+    if (diary) diary.click();
+    await sleep(1200);
+    const diaryRows = host.querySelectorAll('.wess__row').length;
+    return { items, active, count, rows, formRows, memberCells, formTitle, belCount, belRows, belFirst: belFirst.replace(/\s+/g, ' ').trim().slice(0, 24), diaryRows };
+  })()`);
+  check('⑫★ 记忆流面板的清单里有精华 / 圣经 / 冰室梦日记 / 域主今天吃什么 / 铃忆的冰室日记',
+    ['冰室精华', '铃忆圣经', '冰室梦日记', '域主今天吃什么', '铃忆的冰室日记'].every((n) => memPanel.items.some((x) => x.includes(n))),
+    JSON.stringify(memPanel.items));
+  check('⑫★ 默认开的是冰室精华（条数 = 盘上那 864 条、列表画出来了）',
+    String(memPanel.active).includes('冰室精华') && memPanel.rows > 0 && new RegExp(`共 ${salon.essences.length} 条`).test(memPanel.count),
+    JSON.stringify({ active: String(memPanel.active).slice(0, 20), count: memPanel.count, rows: memPanel.rows }));
+  check('⑫★ 精华那一条点「编辑」→ 开的是原来那张表单（成员/种类/日期时间/正文/图片）',
+    memPanel.formRows.includes('成员（可多选）') && memPanel.formRows.includes('种类') &&
+      memPanel.formRows.includes('日期 / 时间') && memPanel.formRows.includes('正文') && memPanel.formRows.includes('图片') &&
+      memPanel.memberCells === salon.members.length,
+    JSON.stringify({ 表单行: memPanel.formRows, 成员格: memPanel.memberCells }));
+  check('⑫★ 铃忆圣经也在这一份清单里改（有日期、有行）',
+    /共 \d+ 条/.test(memPanel.belCount) && memPanel.belRows > 0 && /^\d{4}-\d{2}-\d{2}/.test(memPanel.belFirst),
+    JSON.stringify({ count: memPanel.belCount, rows: memPanel.belRows, 第一行: memPanel.belFirst }));
+  check('⑫★ 铃忆的冰室日记那一页列的是手记（一块 = 一篇），不是可编辑的条目',
+    memPanel.diaryRows === 57, `${memPanel.diaryRows} 行`);
 
   check('这一趟没有 JS 报错', cdp.errors.length === 0, cdp.errors.slice(0, 3).join(' | '));
 

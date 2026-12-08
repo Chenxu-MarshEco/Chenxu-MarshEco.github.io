@@ -998,6 +998,9 @@ GitHub 账号**。用户要的是「黎语堂有自己的注册用户」而且�
 
 ### 「精华」—— `salon.json` 的 `essences`
 
+> 2026-12-08：这个面板的**操作入口**搬进了「记忆流」（见下一节）—— 数据、行、单条表单都是下面这一套，
+> 只是不再有独立的工作面按钮。这里保留的是数据和字段的说明。
+
 一条精华 = **成员（可以好几个）+ 日期时间 + 正文 / 图片 + 种类**。
 
 数据字段（`src/data/salon.json`）：
@@ -1031,48 +1034,40 @@ GitHub 账号**。用户要的是「黎语堂有自己的注册用户」而且�
   用户点一次保存不会被洗掉）。顺序也**按原来那份走**，不在这里重排
   （站点 `src/utils/salon.ts` 自己会按日期排）。
 
-### 「记忆流」—— `src/data/memory/<id>/`（2026-12-08 加）
+### 「记忆流」—— 精华 / 圣经 / 记忆流页面 都在这一页（2026-12-08 加，同一天合进来）
 
-站点上那**一类页面**的编辑面板：左边时间轴、中间一条一块（成员 + 时间 + 正文）、
-右边成员统计、顶上一根搜索（和冰室精华 / 铃忆圣经同一套架构，
-站点那边是 `components/MemoryStreamPage.astro`）。现在站上三页：
+站长原话：
+「新增一类新的页面类型：左边时间轴 中间一条一条的（成员 + 时间 + 正文）右边成员统计 顶上一根搜索」
+「把精华和圣经在编辑器内的操作面板也搬入记忆流 并且记忆流内每一个单独条目的编辑方法
+ 就完全参考精华的 精华的已经很成熟了」
 
-| 地址 | 数据 | 说明 |
-| --- | --- | --- |
-| `/dreamlogic/` | `src/data/memory/dreamlogic/` | 冰室梦日记（空页，等填） |
-| `/oishiimainichi/` | `src/data/memory/oishiimainichi/` | 域主今天吃什么（空页，等填） |
-| `/huaya/01nikki/` | `src/data/memory/01nikki/` | 铃忆的冰室日记：**一条 = 一篇手记**，这里只认领，不存正文 |
+所以左边那份清单里现在有**三类页面**（条目都点「编辑」在列表下面开表单）：
 
-数据两层，`stream.json` 是"这一页的壳"，`days/<日期>.json` 是一天一块：
+| 清单里写的 | 地址 | 数据 | 说明 |
+| --- | --- | --- | --- |
+| 冰室精华 | `/salon/` | `src/data/salon.json` 的 `essences` | 原来那个独立的「精华」面板整块搬进来了（含「导入最新精华」）；行和表单就是原来的 `essenceRow` / `openEssenceForm`，一行没重写 |
+| 铃忆圣经 | `/bellie/` | `src/data/bellie/days/<日期>.json` | 机器人 lingyi 每天投一天；这里保存也只写那一天 |
+| 冰室梦日记 / 域主今天吃什么 / 以后新建的 | `/dreamlogic/`、`/oishiimainichi/` … | `src/data/memory/<id>/days/<日期>.json` | 页面顶上的「＋ 新建一页」建新的 |
+| 铃忆的冰室日记 | `/huaya/01nikki/` | 不存数据（`source: 'notes'`） | 一条 = 一篇手记，这里只列出来，正文去「手记」面板改 |
 
-```
-src/data/memory/<id>/
-  stream.json          { id, title, route, timelineId, chunkId, source, notesSub, author, dayHeads }
-  days/2026-12-08.json { date, entries: [{ time, qq, name, memberId, text, comment, link, linkText, images }] }
-```
+- **条目表单**（圣经 / 记忆流）：和精华那张同一个形状 —— 成员（头像 + 名字的格子，
+  精华是多选、这两类是单选）、日期 + 时间、正文；记忆流的条目多「评语 / 链接 / 图片」，
+  圣经的条目多「评语」和自由填的「署名」（成员表里没有的写法也能写）。
+  「保存这一条」只写进草稿，页面顶上的「保存并重新构建」才落盘（和精华一个规矩）。
+- **一天一个文件**：圣经和记忆流都是按天存的，保存只写改过的那几天
+  （`saveDay`），机器人同一天在写另一天也冲不掉。改日期 = 这一条搬到那一天。
+- **发布放行**：`tools/publish/gate.mjs` 的 `ALLOW` 里有
+  `src/data/memory/<id>/days/<日期>.json`（机器人投一天也能自己发出去）；
+  `stream.json` 不在里面 —— 改页面的壳要走站长。圣经那份数据本来就在放行名单的
+  「群总结 / 铃忆日记」那几条里。
+- 「精华」原来那个独立工作面入口已经拿掉了（`openEssencesModal` / `renderEssencesPanel`
+  代码还在，只是没有入口；`closeOtherWorkspaces()` 里补了一句，切面板时照样会把它收掉）。
+- 接口：`GET/POST /api/memory`（`createStream` / `saveStream` / `saveDay` /
+  `deleteDay` / `deleteStream`）、`GET/POST /api/bellie`（`saveDay` / `deleteDay`）。
+- 验收：`node tools/checks/editor-ui-check.mjs` 的 ⑫ 段（清单有那五页、精华 864 条、
+  点「编辑」开的是原来那张表单、圣经有行、日记那页是 57 篇手记）；
+  站点那边是 `node tools/checks/memory-stream-check.mjs`。
 
-- **一天一个文件**：编辑器和机器人写的是同一种，保存也只写"那一天"——
-  机器人今天投了一块、你在编辑器里改昨天，两边互不覆盖（`handleMemory` 里
-  `saveDay` 只碰 `<日期>.json` 一个文件）。
-- **面板怎么用**：左边是页面清单（底下「＋ 新建一页」填 id / 标题 / 地址就建出来，
-  会顺手构建一次）；右边上半是这一页的壳（标题 / 地址 / 分块地址 / 时间轴 /
-  换日插不插日期 / 数据来源），下半是块：选一个日期打开它，一条一张卡片
-  （时刻 / 署名 / QQ / 成员 / 正文 / 评语 / 链接 / 链接文字 / 图片，一行一张图）。
-- **「来自手记」的那一页不在这里存正文**：`source: 'notes'` 时面板只列出
-  "会长出哪些块"（`notesSub` 认领的手记），正文去「手记」面板改；
-  改「认领的手记 / 署名」这两个条件才会影响它。
-- **分块地址**（`chunkId`）默认等于 id：页面可以住在别处（日记那页在大板块树里，
-  地址是 `/huaya/01nikki/`），但分块和搜索索引还是挂在根地址上
-  （`/<chunkId>/chunk/<n>.json`、`/<chunkId>.json`）—— 否则要给 `/[board]/[dir]/chunk/`
-  再开一条路由。
-- **发布放行**：`tools/publish/gate.mjs` 的 `ALLOW` 里加了
-  `src/data/memory/<id>/days/<日期>.json`（机器人投一天也能自己发出去），
-  **`stream.json` 不在里面** —— 改页面的壳要走站长。
-- 接口：`GET /api/memory`（三页的壳 + 每天 + 时间轴 / 成员清单）、
-  `POST /api/memory`，`action` 有 `createStream` / `saveStream` / `saveDay` /
-  `deleteDay` / `deleteStream`（删一页要 `confirm` 填那一页的 id）。
-- 验收：`node tools/checks/memory-stream-check.mjs`（真构建 + 真浏览器：
-  块数 = 手记数、正文 = 标题、上翻补全、搜索、点一块进手记、封面缩略图 / 悬停浮图 / 灯箱）。
 
 ### 「成员」—— `salon.json` 的 `members`
 一人一张卡片：头像（走图片接入口，可清空；留空时页面上画一个带首字的占位圆）、
