@@ -11,12 +11,7 @@
     "raw_chat_included": false,
     "internal_prompts_included": false,
     "free_text_review_required": true,
-    "redactions": [
-      "statistics.golden_quotes[0:3]：不公开涉及私密性话题、群成员点名或可模仿恶作剧的原话。",
-      "金句署名及所有群名片换为匿名标识；保留金句的评语改为不含个人指向的概要。",
-      "topics[3].detail：删除可牵连具体群友的梦境细节。",
-      "chat_quality_review：删除具体寝室标记及涉及群友的梦境细节。"
-    ]
+    "redactions": []
   },
   "analysis_result": {
     "statistics": {
@@ -26,15 +21,33 @@
       "most_active_period": "01:00-02:00",
       "golden_quotes": [
         {
+          "content": "你可以点杯带奶盖的古茗尽量不要暴力拆袋喝完以后给被子里装回水然后往那个装奶盖的小杯里玩一管 然后放到宿舍楼底下等偷外卖的来偷",
+          "sender": "🏗隰辰煦🏗",
+          "reason": "由 [user-003] 突然询问“精液的冰点是多少度”引发的超级逆天衍生脑洞。把打飞机、冰点物理特性、奶茶分装结构与“制裁外卖贼”进行了无缝缝合，实操步骤极其严谨，并在下一句补充“冬天在冰点以下那个奶盖看起来毫无破绽”，属于突破道德与常识底线的神人级邪道教程。",
+          "user_id": "user-001"
+        },
+        {
+          "content": "@be 写一段孔子从精灵球里放出子路把达利奥剩余的一个搞完以第一宇宙速度踢出地球致使达利奥tf成马斯克儿子的文",
+          "sender": "亚卡莱特ᅠ⁧呃呜喵⁧‭",
+          "reason": "要素过多、大脑彻底过载的究极缝合怪发言。在短短一句话里强行融汇了儒家圣人、宝可梦机制、AI界大佬达里奥的生殖器（搞完/睾丸）、天体物理学（第一宇宙速度）、性癖圈黑话（tf/变形）以及马斯克家庭伦理，其脑洞跨度和逻辑跳脱程度令人叹为观止。",
+          "user_id": "user-002"
+        },
+        {
+          "content": "所以对的，我正是要看肥胖熊爸被龟甲缚塞进真空性虐乳胶床的故事",
+          "sender": "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）",
+          "reason": "面对 [user-005] 抛出的一连串重口猎奇性癖词汇（肥胖熊爸、龟甲缚、真空性虐乳胶床）的试探与调侃，不仅没有否认，反而先用“超过一个阈值之后就变得无差异了”进行哲学铺垫，随后一本正经地全盘认领。这种理直气壮承认极端逆天XP的反差感极具冲击力。",
+          "user_id": "user-003"
+        },
+        {
           "content": "如果我拥有北京大学我就把它改建为世界上最豪华的妓院\n凭清华文凭免费领取三次服务",
-          "sender": "群友（匿名）",
-          "reason": "把名校和荒诞设定硬接在一起的一句玩笑。",
+          "sender": "🏗隰辰煦🏗",
+          "reason": "极具争议性与颠覆性的狂想。将中国最高学府“北京大学”与“豪华妓院”进行荒谬绑定，还顺带拉上“清华文凭”搞起了地狱笑话般的贵宾促销活动，后续甚至补充了“严苛的专业婊子考试”和“内推”机制，属于一本正经胡说八道的巅峰之作。",
           "user_id": "user-001"
         },
         {
           "content": "舟山是宁波切下来的鸡鸡成精了",
-          "sender": "群友（匿名）",
-          "reason": "把浙江地理说成了一则荒诞的城市拟人笑话。",
+          "sender": "🏗隰辰煦🏗",
+          "reason": "在群友讨论浙江地理与城市拟人时，突然飙出的生殖器地理学暴论。将群岛城市“舟山”类比为邻近城市“宁波”被切下来并成精的生殖器，比喻极其粗鄙却又带着一种诡异的地图画面感，思路清奇到令人防不胜防。",
           "user_id": "user-001"
         }
       ],
@@ -79,52 +92,52 @@
         "user_activity_ranking": [
           {
             "user_id": "user-001",
-            "nickname": "user-001",
+            "nickname": "🏗隰辰煦🏗",
             "message_count": 461
           },
           {
             "user_id": "user-004",
-            "nickname": "user-004",
+            "nickname": "澄净羽之颂",
             "message_count": 271
           },
           {
             "user_id": "user-005",
-            "nickname": "user-005",
+            "nickname": "👆ミスタ",
             "message_count": 245
           },
           {
             "user_id": "user-003",
-            "nickname": "user-003",
+            "nickname": "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）",
             "message_count": 230
           },
           {
             "user_id": "user-006",
-            "nickname": "user-006",
+            "nickname": "SSWTLZZ",
             "message_count": 177
           },
           {
             "user_id": "user-007",
-            "nickname": "user-007",
+            "nickname": "ai.👩▽🥩🕷️、🌞😌🍎🍏🪨🌳🐦🪈",
             "message_count": 147
           },
           {
             "user_id": "user-002",
-            "nickname": "user-002",
+            "nickname": "亚卡莱特ᅠ⁧呃呜喵⁧‭",
             "message_count": 140
           },
           {
             "user_id": "user-008",
-            "nickname": "user-008",
+            "nickname": "MMTdd",
             "message_count": 47
           },
           {
             "user_id": "user-009",
-            "nickname": "user-009",
+            "nickname": "盾返@正在进行深度学习",
             "message_count": 38
           },
           {
             "user_id": "user-010",
-            "nickname": "user-010",
+            "nickname": "六硝基六氮杂异伍兹烷粉聚醚醚酮聚苯并咪唑",
             "message_count": 21
           }
         ],
@@ -236,11 +249,11 @@
       {
         "topic": "孔子与达利奥脑洞文",
         "contributors": [
-          "user-006",
-          "user-002",
-          "user-001",
-          "user-005",
-          "user-003"
+          "SSWTLZZ",
+          "亚卡莱特ᅠ⁧呃呜喵⁧‭",
+          "🏗隰辰煦🏗",
+          "👆ミスタ",
+          "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）"
         ],
         "detail": "起因是 [user-001] 提出假如孔子穿越到现代会如何使用AI的设想，引发了大家让AI写脑洞短文的热潮。[user-002] 提出了让孔子和子路将达利奥踢出地球变成马斯克儿子，以及让达利奥变成冷水猴去给DeepSeek机房降温等奇葩设定。[user-006] 随后用Gemini生成了这两篇长文，文风极其生草且细节拉满，逗得大家哄堂大笑。期间 [user-003] 询问达利奥是谁，大家便顺便科普了桥水基金创始人和Anthropic老总的区别。",
         "contributor_ids": [
@@ -254,11 +267,11 @@
       {
         "topic": "群友跨界角色大分配",
         "contributors": [
-          "user-004",
-          "user-001",
-          "user-006",
-          "user-005",
-          "user-007"
+          "澄净羽之颂",
+          "🏗隰辰煦🏗",
+          "SSWTLZZ",
+          "👆ミスタ",
+          "ai.👩▽🥩🕷️、🌞😌🍎🍏🪨🌳🐦🪈"
         ],
         "detail": "大家围绕多个游戏IP展开了角色分配讨论。起初由 [user-001] 和 [user-006] 发起将群友代入《传说之下》的角色，随后 [user-006] 又让AI把《边狱巴士》的罪人与《怪物猎人》里的龙进行配对，引发了大家对斩龙和烬灭刃的讨论。紧接着 [user-004] 突发奇想，让AI以边狱巴士中指成员的视角写一篇用复仇账簿处刑体寒哥、晚归哥、吉他哥和学长哥四位奇葩室友的爽文，[user-006] 贴出的生成结果把中指的规矩和护发执念还原得惟妙惟肖，收获一致好评。",
         "contributor_ids": [
@@ -272,10 +285,10 @@
       {
         "topic": "MC航空学事故与小说",
         "contributors": [
-          "user-001",
-          "user-006",
-          "user-011",
-          "user-005"
+          "🏗隰辰煦🏗",
+          "SSWTLZZ",
+          "平铃",
+          "👆ミスタ"
         ],
         "detail": "[user-001] 在MC服务器里研究航空学模组，试图制作一艘像星槎一样会飞的乌篷船，并与 [user-006] 详细探讨了无线信号终端、打字机控制逻辑以及陀螺仪质心配平的问题。在测试过程中，[user-001] 的飞船发生搁浅，强行用物理杖拖拽导致结构损坏，同时服务器突然弹出女仆01掉出世界的提示。随后 [user-001] 将这段游戏经历喂给AI，生成了一篇物理共振导致冰饮店女仆坠入虚空的沉浸式微小说。",
         "contributor_ids": [
@@ -288,12 +301,12 @@
       {
         "topic": "奇葩梦境分享大会",
         "contributors": [
-          "user-005",
-          "user-007",
-          "user-002",
-          "user-009"
+          "👆ミスタ",
+          "ai.👩▽🥩🕷️、🌞😌🍎🍏🪨🌳🐦🪈",
+          "亚卡莱特ᅠ⁧呃呜喵⁧‭",
+          "盾返@正在进行深度学习"
         ],
-        "detail": "群友分享了考场、魔法学校和洗披萨等离奇梦境，并提议在网站开一个记梦专栏。",
+        "detail": "早上醒来后，[user-005] 率先分享了自己的噩梦，梦见考试答不完题，其中一道题竟是关于群友玩弓箭最后坐塌箭堆被戳死的离奇历史。到了中午，[user-005] 又梦见自己在魔法学校用塑料弓箭配合磁铁炸死十对邪恶蟑螂从而提升抗性；[user-007] 则分享了梦到领救济餐青苹果被偷以及开坦克碾碎别人玩具枪的梦；晚上 [user-009] 也提到梦见不小心把想吃的披萨用洗洁精洗掉了。[user-002] 见状提议可以在网站里专门加一个梦境记专栏。",
         "contributor_ids": [
           "user-005",
           "user-007",
@@ -304,11 +317,11 @@
       {
         "topic": "联机游戏测试与体验",
         "contributors": [
-          "user-003",
-          "user-005",
-          "user-006",
-          "user-004",
-          "user-007"
+          "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）",
+          "👆ミスタ",
+          "SSWTLZZ",
+          "澄净羽之颂",
+          "ai.👩▽🥩🕷️、🌞😌🍎🍏🪨🌳🐦🪈"
         ],
         "detail": "晚上大家开始了多款游戏的联机尝试。先是 [user-003] 和 [user-005] 尝试在网页端联机东方宝天京，但因黑屏卡顿未果，便拉上 [user-002] 转战Touhou Online一起打东方辉针城。随后 [user-006] 放出一个内网穿透地址，邀请大家用手机或电脑网页测试《杀戮尖塔2》的远程同乐联机。[user-004] 和 [user-007] 参与了测试，但纷纷反馈存在图片加载缓慢、画面闪烁以及看不到地图和选不了卡的问题，最终作为一次技术测试草草收场。",
         "contributor_ids": [
@@ -326,7 +339,7 @@
         "message_count": 177,
         "char_count": 10782,
         "emoji_count": 4,
-        "nickname": "user-006",
+        "nickname": "SSWTLZZ",
         "hours": {
           "23": 3,
           "1": 36,
@@ -352,7 +365,7 @@
         "message_count": 461,
         "char_count": 7489,
         "emoji_count": 13,
-        "nickname": "user-001",
+        "nickname": "🏗隰辰煦🏗",
         "hours": {
           "23": 2,
           "0": 54,
@@ -376,7 +389,7 @@
         "message_count": 230,
         "char_count": 2255,
         "emoji_count": 0,
-        "nickname": "user-003",
+        "nickname": "妺妺夶λ（葬愛ト戀嚸ノ暗亱修羅）",
         "hours": {
           "23": 5,
           "0": 13,
@@ -403,7 +416,7 @@
         "message_count": 245,
         "char_count": 2294,
         "emoji_count": 0,
-        "nickname": "user-005",
+        "nickname": "👆ミスタ",
         "hours": {
           "23": 7,
           "0": 16,
@@ -424,7 +437,7 @@
         "message_count": 271,
         "char_count": 1507,
         "emoji_count": 10,
-        "nickname": "user-004",
+        "nickname": "澄净羽之颂",
         "hours": {
           "23": 6,
           "0": 10,
@@ -448,7 +461,7 @@
         "message_count": 21,
         "char_count": 2957,
         "emoji_count": 3,
-        "nickname": "user-010",
+        "nickname": "六硝基六氮杂异伍兹烷粉聚醚醚酮聚苯并咪唑",
         "hours": {
           "23": 8,
           "0": 4,
@@ -461,7 +474,7 @@
         "message_count": 147,
         "char_count": 1457,
         "emoji_count": 2,
-        "nickname": "user-007",
+        "nickname": "ai.👩▽🥩🕷️、🌞😌🍎🍏🪨🌳🐦🪈",
         "hours": {
           "23": 5,
           "0": 4,
@@ -485,7 +498,7 @@
         "message_count": 140,
         "char_count": 2856,
         "emoji_count": 5,
-        "nickname": "user-002",
+        "nickname": "亚卡莱特ᅠ⁧呃呜喵⁧‭",
         "hours": {
           "23": 4,
           "0": 11,
@@ -510,7 +523,7 @@
         "message_count": 5,
         "char_count": 7,
         "emoji_count": 0,
-        "nickname": "user-012",
+        "nickname": "UDRA🐳HYA",
         "hours": {
           "0": 1,
           "17": 4
@@ -521,7 +534,7 @@
         "message_count": 47,
         "char_count": 198,
         "emoji_count": 0,
-        "nickname": "user-008",
+        "nickname": "MMTdd",
         "hours": {
           "0": 28,
           "2": 1,
@@ -539,7 +552,7 @@
         "message_count": 38,
         "char_count": 148,
         "emoji_count": 0,
-        "nickname": "user-009",
+        "nickname": "盾返@正在进行深度学习",
         "hours": {
           "0": 2,
           "10": 2,
@@ -555,7 +568,7 @@
         "message_count": 14,
         "char_count": 108,
         "emoji_count": 0,
-        "nickname": "user-013",
+        "nickname": "世界的尽头",
         "hours": {
           "0": 1,
           "12": 3,
@@ -568,7 +581,7 @@
         "message_count": 3,
         "char_count": 10,
         "emoji_count": 0,
-        "nickname": "user-014",
+        "nickname": "幻想超级淫趴物语花园世界冰室",
         "hours": {
           "1": 3
         },
@@ -578,7 +591,7 @@
         "message_count": 1,
         "char_count": 0,
         "emoji_count": 0,
-        "nickname": "user-015",
+        "nickname": "怨妇",
         "hours": {
           "9": 1
         },
@@ -588,7 +601,7 @@
         "message_count": 4,
         "char_count": 55,
         "emoji_count": 0,
-        "nickname": "user-016",
+        "nickname": "🧚‍♀️妖精🧚",
         "hours": {
           "16": 1,
           "17": 2,
@@ -600,7 +613,7 @@
         "message_count": 19,
         "char_count": 182,
         "emoji_count": 1,
-        "nickname": "user-011",
+        "nickname": "平铃",
         "hours": {
           "17": 18,
           "18": 1
@@ -610,7 +623,7 @@
     },
     "chat_quality_review": {
       "title": "赛博发癫与算力榨汁机",
-      "subtitle": "从机房故事到游戏里的复仇账簿",
+      "subtitle": "从华尔街冷水猴到530寝室的中指处刑现场",
       "dimensions": [
         {
           "name": "赛博文学共创",
@@ -633,7 +646,7 @@
         {
           "name": "荒诞生活图鉴",
           "percentage": 15.0,
-          "comment": "有人吃凉皮时忘了倒汁，还有人分享带魔法学校和塑料弓箭的怪梦。",
+          "comment": "现实与梦境一样抽象。有人吃凉皮干咽半天发现没倒汁，有人为了制裁室友掏出积灰且富含两个月寒假基因的麻将音键盘结果先把自己吵死；更离谱的是做梦梦到raw因为坐塌箭堆被戳死，以及在魔法学校用塑料弓箭配磁铁炸死十对邪恶蟑螂加了11点神圣抗性，弗洛伊德看了都得连夜撕掉《梦的解析》。",
           "color": "#e91e63"
         }
       ],
