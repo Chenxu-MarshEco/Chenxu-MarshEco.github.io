@@ -57,6 +57,11 @@ export interface MemoryStreamConfig {
   author: string;
   /** 要不要在换日的时候插一行日期（一天一块的日记不用插，日期本来就写在每条上） */
   dayHeads: boolean;
+  /**
+   * 这一页的条目标签（编辑器里给的那几个词，比如「域主今天吃什么」的
+   * 早餐 / 中餐 / 晚餐 / 夜宵 / 零食）。留空 = 这一页不用标签。
+   */
+  entryTags: string[];
 }
 
 export interface MemoryEntry {
@@ -65,6 +70,8 @@ export interface MemoryEntry {
   date: string;
   /** HH:MM（可空） */
   time: string;
+  /** 条目标签（早餐 / 中餐…，可空）。站点上就是成员名后面那个小圆角标签 */
+  tag: string;
   /** 正文 */
   text: string;
   /** 评语（小字斜体，可空） */
@@ -83,6 +90,7 @@ interface DayFile {
   date?: string;
   entries?: {
     time?: string;
+    tag?: string;
     qq?: string | number;
     name?: string;
     memberId?: string;
@@ -190,6 +198,7 @@ function readDays(dir: string): MemoryEntry[] {
         id: `m${date.replace(/-/g, '')}-${i + 1}`,
         date,
         time: str(e?.time),
+        tag: str(e?.tag),
         text,
         comment,
         link,
@@ -234,6 +243,7 @@ function readNotes(sub: string, author: string): MemoryEntry[] {
       date: fm.date,
       /* 手记没有「几点」这件事，页面上的时间就只写日期 */
       time: '',
+      tag: '',
       text: fm.title,
       comment: '',
       link: `/notes/${slug}/`,
@@ -328,6 +338,7 @@ function loadAll(): Map<string, Loaded> {
       author: str(raw.author),
       /* 默认插日期头（和精华 / 圣经一样）；只有说明确关掉才不插 */
       dayHeads: raw.dayHeads !== false,
+      entryTags: (Array.isArray(raw.entryTags) ? raw.entryTags : []).map(str).filter(Boolean),
     };
     /*
       从早到晚（`${date} ${time}` 升序，同刻按 id），和精华 / 圣经一条规则。
@@ -446,6 +457,7 @@ export function memoryEntryHtml(
   }
   out.push('</span>');
   out.push(`<b class="salon__name">${esc(name)}</b>`);
+  if (e.tag) out.push(`<span class="salon__badge">${esc(e.tag)}</span>`);
   out.push(
     `<time class="salon__time" datetime="${esc(`${e.date}T${e.time || '00:00'}`)}">${esc(e.date)}${
       e.time ? esc(` ${e.time}`) : ''

@@ -908,7 +908,9 @@ const salonEmpty = '';
         if (!e?.id) continue;
         map.set(
           e.id,
-          [e.member ?? '', e.date ?? '', e.time ?? '', e.text ?? '', e.comment ?? ''].join(' ').toLowerCase()
+          [e.member ?? '', e.date ?? '', e.time ?? '', e.text ?? '', e.comment ?? '', e.tag ?? '']
+            .join(' ')
+            .toLowerCase()
         );
         names.set(e.id, (e.members ?? []).map((m) => String(m?.name ?? '')).filter(Boolean));
       }

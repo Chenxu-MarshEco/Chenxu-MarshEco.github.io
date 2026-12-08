@@ -457,6 +457,30 @@ try {
     check(`★ ${name} 这一页在（标题对、块数 = 盘上那 ${want} 条）`,
       st.title === name && st.items === want, JSON.stringify({ ...st, 盘上: want }));
     check(`★ ${name} 没有把「搜索没命中」那句亮着（空页也不亮）`, st.emptyText !== false, String(st.emptyText));
+    /*
+      条目标签（「域主今天吃什么」的 早餐 / 中餐 / …）：盘上那天标了哪一种，
+      页面上就得有那个小标签 —— 站长 2026-12-08 要的「精华那种 tag」。
+    */
+    const tagsOnDisk = (() => {
+      const dir = path.join(SRC, 'data', 'memory', id, 'days');
+      if (!fs.existsSync(dir)) return [];
+      const out = [];
+      for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+        try {
+          const day = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+          for (const e of day.entries ?? []) if (String(e?.tag ?? '').trim()) out.push(String(e.tag).trim());
+        } catch {
+          /* 跳过写坏的那天 */
+        }
+      }
+      return out;
+    })();
+    const badges = await cdp.ev(`[...document.querySelectorAll('.salon__badge')].map((b) => b.textContent.trim())`);
+    check(
+      `★ ${name} 的条目标签在页面上（盘上 ${tagsOnDisk.length ? tagsOnDisk.join('、') : '没标签'}，页面上 ${badges.length} 个）`,
+      tagsOnDisk.length ? tagsOnDisk.every((x) => badges.includes(x)) : badges.length === 0,
+      JSON.stringify(badges),
+    );
     check(`★ ${name} 没有 JS 报错`, cdp.errors.length === 0, cdp.errors.slice(0, 2).join(' | '));
     cdp.errors.length = 0;
   }

@@ -31,6 +31,8 @@ export const GET: APIRoute = ({ props }) => {
     time: e.time,
     text: e.text,
     comment: e.comment,
+    /* 条目标签（早餐 / 中餐…）也进检索，搜「早餐」能搜到 */
+    tag: e.tag,
     /* 和 /bellie.json 同形状；置顶那套比的是名字 */
     members: e.rawName ? [{ name: e.rawName }] : [],
   }));

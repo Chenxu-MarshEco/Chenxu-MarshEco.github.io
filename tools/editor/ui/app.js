@@ -18122,6 +18122,7 @@ function memoryRows(page) {
         entry: e,
         who: m?.name || e.name || e.qq || '',
         time: String(e.time || ''),
+        tag: String(e.tag || ''),
         text: String(e.text || ''),
         comment: String(e.comment || ''),
       });
@@ -18164,9 +18165,11 @@ function renderMemoryPage(page, right, status) {
             host: memTools,
             status,
             kind: 'memory',
+            tags: page.stream?.entryTags ?? [],
             draft: {
               date: localDateKey(),
               time: '',
+              tag: '',
               name: '',
               qq: '',
               memberId: '',
@@ -18201,6 +18204,7 @@ function renderMemoryPage(page, right, status) {
             host,
             status,
             kind: 'memory',
+            tags: page.stream?.entryTags ?? [],
             draft: { ...list[i].entry, date: list[i].date },
             from: { date: list[i].date, index: list[i].index },
             onSave: (draft) => {
@@ -18248,6 +18252,7 @@ function writeMemoryEntry(page, draft, from) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(target)) return;
   const entry = {
     time: draft.time ?? '',
+    tag: draft.tag ?? '',
     qq: draft.qq ?? '',
     name: draft.name ?? '',
     memberId: draft.memberId ?? '',
@@ -18435,6 +18440,21 @@ function memoryMetaBox(page, status) {
   });
   details.appendChild(panelRow('换日插一行日期', heads, '一天一块的页面不用插（日期本来就写在每条上）'));
 
+  const tagsInput = document.createElement('input');
+  tagsInput.className = 'input';
+  tagsInput.placeholder = '早餐 / 中餐 / 晚餐 / 夜宵 / 零食';
+  tagsInput.value = (draft.entryTags ?? []).join(' / ');
+  tagsInput.addEventListener('input', () => {
+    draft.entryTags = tagsInput.value
+      .split(/[\/／,，、\s]+/)
+      .map((x) => x.trim())
+      .filter(Boolean);
+    markPanelDirty(status2, 'salon');
+  });
+  details.appendChild(
+    panelRow('条目标签', tagsInput, '用 / 或逗号隔开。填了之后，编辑某一条时就能选它，站点上也会显示成小标签。')
+  );
+
   const source = document.createElement('select');
   source.className = 'input';
   for (const [v, label] of [['days', '自己写（一天一个文件）'], ['notes', '来自手记（一条 = 一篇手记）']]) {
@@ -18552,6 +18572,13 @@ function streamRow(row, opts) {
   if (row.comment) bits.push('有评语');
   if (row.entry?.link) bits.push('有链接');
   meta.textContent = bits.join(' · ');
+  /* 标签排在这格最前面（和精华那行「文字 / 完美对话」一个位置）；要最后放，不然被上面那行冲掉 */
+  if (row.tag) {
+    const tg = document.createElement('em');
+    tg.className = 'wess__kind';
+    tg.textContent = row.tag;
+    meta.prepend(tg, document.createTextNode(' '));
+  }
 
   const ops = document.createElement('span');
   ops.className = 'wess__ops';
@@ -18574,7 +18601,7 @@ function streamRow(row, opts) {
  * openEssenceForm 摆：成员（头像 + 名字的勾选格）、日期 + 时间、正文、图片，
  * 多出来的两样是这两类数据自己的字段（评语 / 链接），没有种类和年代。
  */
-function openStreamForm({ host, status, kind, draft, from = null, onSave }) {
+function openStreamForm({ host, status, kind, draft, from = null, onSave, tags = [] }) {
   host.parentNode?.querySelector('.wess__form')?.remove();
 
   const isNew = !from;
@@ -18674,6 +18701,27 @@ function openStreamForm({ host, status, kind, draft, from = null, onSave }) {
     });
     nameEl.classList.add('wtime');
     form.appendChild(panelRow('署名', nameEl, '成员表里没有的写法也可以直接写；站点按这个名字认成员。'));
+  }
+
+  /* 标签：这一页声明过的那几个词（「域主今天吃什么」= 早餐 / 中餐 / 晚餐 / 夜宵 / 零食） */
+  if (kind === 'memory' && tags.length) {
+    const sel = document.createElement('select');
+    sel.className = 'input';
+    const none = document.createElement('option');
+    none.value = '';
+    none.textContent = '（不标）';
+    sel.appendChild(none);
+    for (const tg of tags) {
+      const o = document.createElement('option');
+      o.value = tg;
+      o.textContent = tg;
+      sel.appendChild(o);
+    }
+    sel.value = tags.includes(draft.tag ?? '') ? draft.tag : '';
+    sel.addEventListener('change', () => {
+      draft.tag = sel.value;
+    });
+    form.appendChild(panelRow('标签', sel, '站点上显示成成员名后面那个小圆角标签；留空就不显示。'));
   }
 
   const dateWrap = document.createElement('div');

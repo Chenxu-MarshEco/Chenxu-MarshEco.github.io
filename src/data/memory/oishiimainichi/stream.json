@@ -9,5 +9,12 @@
   "id": "oishiimainichi",
   "title": "域主今天吃什么",
   "route": "/oishiimainichi/",
-  "timelineId": "tl-mu6e19cb793"
+  "timelineId": "tl-mu6e19cb793",
+  "entryTags": [
+    "早餐",
+    "中餐",
+    "晚餐",
+    "夜宵",
+    "零食"
+  ]
 }

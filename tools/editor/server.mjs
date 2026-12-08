@@ -6000,6 +6000,8 @@ async function readMemoryStreams() {
       notesSub: String(raw.notesSub || '').trim(),
       author: String(raw.author || '').trim(),
       dayHeads: raw.dayHeads !== false,
+      /* 这一页的条目标签（「域主今天吃什么」是 早餐/中餐/晚餐/夜宵/零食） */
+      entryTags: (Array.isArray(raw.entryTags) ? raw.entryTags : []).map((x) => String(x ?? '').trim()).filter(Boolean),
     };
     let days = [];
     if (source === 'days') {
@@ -6074,6 +6076,8 @@ function cleanMemoryEntry(raw) {
     .filter((s) => s.startsWith('/') || /^https?:\/\//.test(s));
   const entry = {
     time: str(raw?.time),
+    /* 条目标签（早餐 / 中餐…）：只收这一页声明过的那几个词，别的一律当没填 */
+    tag: str(raw?.tag),
     qq: str(raw?.qq),
     name: str(raw?.name),
     memberId: str(raw?.memberId),
@@ -6251,6 +6255,9 @@ async function handleMemory(req, res, route) {
         notesSub: String(patch.notesSub ?? cur.notesSub ?? '').trim(),
         author: String(patch.author ?? cur.author ?? '').trim(),
         dayHeads: (patch.dayHeads ?? cur.dayHeads) !== false,
+        entryTags: (Array.isArray(patch.entryTags ?? cur.entryTags) ? patch.entryTags ?? cur.entryTags : [])
+          .map((x) => String(x ?? '').trim())
+          .filter(Boolean),
       };
       if (!MEMORY_ID.test(next.chunkId)) throw httpError(400, `分块地址只能用一段：${next.chunkId}`);
       if (!/^\/[^\s]*\/$/.test(next.route)) throw httpError(400, `页面地址要写成 /xxx/ 这样：${next.route}`);
@@ -6258,7 +6265,9 @@ async function handleMemory(req, res, route) {
         throw httpError(400, `时间轴 ${next.timelineId} 不在 timelines.json 里`);
       }
       await fs.mkdir(daysDir, { recursive: true });
-      await fs.writeFile(cfgFile, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
+      /* 盘上还有别的键（_readme 这类说明）就原样留着：面板只管自己认识的那几个 */
+      const merged = { ...cur, ...next };
+      await fs.writeFile(cfgFile, `${JSON.stringify(merged, null, 2)}\n`, 'utf8');
       return next;
     };
 
