@@ -18093,11 +18093,13 @@ async function saveBellie(btn, status) {
       bellieData.days = r.days;
     }
     bellieDirty.clear();
-    const msg = built ? '已保存并重新构建' : `已保存（构建没成功：${String(output || '').slice(0, 100)}）`;
+    const msg = built
+      ? '已保存并重新构建'
+      : `数据已存好，但这次构建没成功：${String(output || '').split('\n').filter((l) => l.trim())[0]?.slice(0, 120) || '（没拿到原因）'}`;
     status.classList.remove('is-dirty');
     renderMemoryPanel();
     flashMemoryStatus(msg);
-    toast('保存好了');
+    toast(built ? '保存好了' : `数据存好了，但构建失败：${String(output || '').split('\n').filter((l) => l.trim())[0]?.slice(0, 160) || ''}`, !built);
   } catch (err) {
     toast(err.message, true);
     status.textContent = `出错了：${err.message}`;
@@ -18291,11 +18293,13 @@ async function saveMemoryDays(page, btn, status) {
       if (fresh) page.stream = fresh;
     }
     memoryDirtyFor(page.id).clear();
-    const msg = built ? '已保存并重新构建' : `已保存（构建没成功：${String(output || '').slice(0, 100)}）`;
+    const msg = built
+      ? '已保存并重新构建'
+      : `数据已存好，但这次构建没成功：${String(output || '').split('\n').filter((l) => l.trim())[0]?.slice(0, 120) || '（没拿到原因）'}`;
     status.classList.remove('is-dirty');
     renderMemoryPanel();
     flashMemoryStatus(msg);
-    toast('保存好了');
+    toast(built ? '保存好了' : `数据存好了，但构建失败：${String(output || '').split('\n').filter((l) => l.trim())[0]?.slice(0, 160) || ''}`, !built);
   } catch (err) {
     toast(err.message, true);
     status.textContent = `出错了：${err.message}`;
@@ -18481,7 +18485,7 @@ function memoryMetaBox(page, status) {
         status2.classList.remove('is-dirty');
         renderMemoryPanel();
         flashMemoryStatus(msg2);
-        toast('保存好了');
+        toast(built ? '保存好了' : `数据存好了，但构建失败：${String(output || '').split('\n').filter((l) => l.trim())[0]?.slice(0, 160) || ''}`, !built);
       } catch (err) {
         toast(err.message, true);
       } finally {

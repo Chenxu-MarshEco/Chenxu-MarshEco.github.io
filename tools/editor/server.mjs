@@ -3010,7 +3010,50 @@ function runBuild() {
       imageNote = `图片管线没跑起来（${err.message}），这次按原图发`;
     }
 
-    return await new Promise((resolve, reject) => {
+    /**
+     * 跑一次 astro build。
+     *
+     * ⚠ 2026-12-08 真踩到过：**两个构建同时往 dist 里写**，后起的那个当场死在
+     * `EPERM: operation not permitted, copyfile … -> dist/…`（Vite 清目录时前一个
+     * 正在拷同样的文件）。站长那边正在编辑器里点保存、我这边同时在跑验收，
+     * 面板上就只留一句「构建没成功」。
+     * 所以：① 构建前先抢一把**跨进程**的锁（同一个仓库同时只有一个 astro build）；
+     *      ② 还失败就等一秒重试一次（外面有别的东西在构建时，第二次基本都能过）。
+     * 真正的内容错误重试也没用，第二遍照样失败、照样把报错带回去。
+     */
+    const LOCK = path.join(PROJECT_ROOT, '.tmp', '.astro-build.lock');
+    const acquire = async () => {
+      for (let i = 0; i < 600; i += 1) {
+        try {
+          await fs.mkdir(LOCK, { recursive: false });
+          return true;
+        } catch (err) {
+          if (err?.code !== 'EEXIST') return true; // 建不了锁也别把构建挡住
+          /* 锁太老了（比如上一次被 Ctrl+C 掐了）就当它作废 */
+          try {
+            const st = await fs.stat(LOCK);
+            if (Date.now() - st.mtimeMs > 5 * 60 * 1000) {
+              await fs.rm(LOCK, { recursive: true, force: true });
+              continue;
+            }
+          } catch {
+            /* 刚被别人删了，下一圈就能抢到 */
+          }
+          await new Promise((r) => setTimeout(r, 500));
+        }
+      }
+      return false;
+    };
+    const release = async () => {
+      try {
+        await fs.rm(LOCK, { recursive: true, force: true });
+      } catch {
+        /* 已经是别人的了 */
+      }
+    };
+
+    const buildOnce = () =>
+      new Promise((resolve, reject) => {
       const child = spawn(process.execPath, [entry, 'build'], { windowsHide: true,
         cwd: PROJECT_ROOT,
         stdio: ['ignore', 'pipe', 'pipe'],
@@ -3039,10 +3082,28 @@ function runBuild() {
         if (code === 0) {
           resolve({ ok: true, ms: Date.now() - started, output: tailOf(out) });
         } else {
-          reject(httpError(500, `构建失败（退出码 ${code}）：\n${tailOf(out)}`));
+          const err = httpError(500, `构建失败（退出码 ${code}）：\n${tailOf(out)}`);
+          err.output = tailOf(out);
+          reject(err);
         }
       });
-    });
+      });
+
+    await acquire();
+    try {
+      try {
+        return await buildOnce();
+      } catch (err) {
+        /* 只对"像是别人也在写 dist"那种错重试；内容错重试没意义 */
+        const out = String(err?.output || err?.message || '');
+        const racing = /EPERM|EBUSY|EACCES/i.test(out) || (/ENOENT/i.test(out) && /dist[\\/]/i.test(out));
+        if (!racing) throw err;
+        await new Promise((r) => setTimeout(r, 1200));
+        return await buildOnce();
+      }
+    } finally {
+      await release();
+    }
   })();
 
   // 结束后放锁（成功失败都要放，否则一次失败就把后面的构建全堵死）。

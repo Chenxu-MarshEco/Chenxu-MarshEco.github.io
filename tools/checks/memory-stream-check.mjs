@@ -422,19 +422,42 @@ try {
       `${JSON.stringify(landed)} / 期望 ${box.href}`);
   }
 
-  /* D. 两个空页 */
+  /* D. 另外两个记忆流页：块数要和盘上那天的条目数对得上（空页就 0 条） */
   console.log('\n================ D. 另外两个记忆流页 ================');
-  for (const [name, p] of [['冰室梦日记', '/dreamlogic/'], ['域主今天吃什么', '/oishiimainichi/']]) {
+  /** 盘上 src/data/memory/<id>/days/*.json 里一共有几条（站点那边会丢掉空条目） */
+  const onDisk = (id) => {
+    const dir = path.join(SRC, 'data', 'memory', id, 'days');
+    if (!fs.existsSync(dir)) return 0;
+    let n = 0;
+    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+      try {
+        const day = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+        for (const e of day.entries ?? []) {
+          const has = String(e?.text ?? '').trim() || String(e?.link ?? '').trim() || (Array.isArray(e?.images) && e.images.length);
+          if (has) n += 1;
+        }
+      } catch {
+        /* 一天写坏了不该让验收炸 */
+      }
+    }
+    return n;
+  };
+  for (const [name, p, id] of [
+    ['冰室梦日记', '/dreamlogic/', 'dreamlogic'],
+    ['域主今天吃什么', '/oishiimainichi/', 'oishiimainichi'],
+  ]) {
     await cdp.open(p, 1200);
     const st = await cdp.ev(`({
       title: (document.querySelector('.salon__title')?.textContent || '').trim(),
       items: document.querySelectorAll('.salon__item').length,
       chunkLast: document.querySelector('#salon-list')?.dataset.chunkLast,
-      empty: document.getElementById('salon-empty')?.hidden,
+      emptyText: document.getElementById('salon-empty')?.hidden,
     })`);
-    check(`★ ${name} 的空页还在（0 条、不是坏的）`,
-      st.title === name && st.items === 0 && st.chunkLast === '0', JSON.stringify(st));
-    check(`★ ${name} 的空页没有 JS 报错`, cdp.errors.length === 0, cdp.errors.slice(0, 2).join(' | '));
+    const want = onDisk(id);
+    check(`★ ${name} 这一页在（标题对、块数 = 盘上那 ${want} 条）`,
+      st.title === name && st.items === want, JSON.stringify({ ...st, 盘上: want }));
+    check(`★ ${name} 没有把「搜索没命中」那句亮着（空页也不亮）`, st.emptyText !== false, String(st.emptyText));
+    check(`★ ${name} 没有 JS 报错`, cdp.errors.length === 0, cdp.errors.slice(0, 2).join(' | '));
     cdp.errors.length = 0;
   }
 
