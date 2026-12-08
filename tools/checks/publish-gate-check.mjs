@@ -304,6 +304,17 @@ const cases = [
     allow: true,
   },
   {
+    name: '★ 群圣经的那一天（机器人投的 5 条）→ 放行',
+    args: { actor: 'random-guest', event: 'push', files: ['src/data/bellie/days/2026-12-07.json'] },
+    allow: true,
+  },
+  {
+    name: '★ 群圣经目录里塞别的文件 → 拦住',
+    args: { actor: 'random-guest', event: 'push', files: ['src/data/bellie/days/自己写的.md'] },
+    allow: false,
+    badIncludes: 'src/data/bellie/days/自己写的.md',
+  },
+  {
     name: '★ 记忆流页面的「壳」（stream.json：标题 / 地址）→ 拦住（改页面要走站长）',
     args: { actor: 'random-guest', event: 'push', files: ['src/data/memory/dreamlogic/stream.json'] },
     allow: false,
