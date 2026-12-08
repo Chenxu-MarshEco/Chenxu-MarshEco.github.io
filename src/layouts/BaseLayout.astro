@@ -6,6 +6,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import BoardDrawer from '../components/BoardDrawer.astro';
 import MemberCard from '../components/MemberCard.astro';
 import ImageZoom from '../components/ImageZoom.astro';
+import SlowHint from '../components/SlowHint.astro';
 import Timeline from '../components/Timeline.astro';
 import MusicPlayer from '../components/MusicPlayer.astro';
 import site from '../site.config';
@@ -193,6 +194,11 @@ const currentPath = withoutBase.length > 1 ? withoutBase.replace(/\/+$/, '') : '
         配合 global.css 里的 [data-edit] 生效。 */}
     {layoutCss && <style is:inline set:html={layoutCss} />}
     <SiteHeader />
+    {/*
+      加载慢的提示：五秒还没加载完就贴在页头下面弹一条，全好了就自己收；
+      同一天只提一次（见组件里的说明）。构建期就渲出来了，弹的时候不用等脚本造节点。
+    */}
+    <SlowHint />
     {/* 右上角目录栏（三条杠）。全站都要有，所以挂在布局里 */}
     <BoardDrawer current={currentPath} />
     {/* 时间轴：只有指了时间轴的页面才有，挂在右边沿（关着时只露一个书签） */}

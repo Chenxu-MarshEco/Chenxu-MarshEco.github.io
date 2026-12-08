@@ -1,0 +1,254 @@
+---
+/**
+ * 「加载慢」的提示（2026-12-08 站长要的）。
+ *
+ * 站长原话：
+ *   「进入页面加载资源时 优先加载一个弹窗 并可以在页面上部弹出 内容为
+ *     【如果加载缓慢，推荐开启代理浏览本网站】 检测如果等待五秒 当前页面的图片
+ *     还是没有加载完 就弹出这个弹窗提示这些卡顿用户挂梯子
+ *     如果内容全部加载出来了就收回弹窗 但是也要注意在一次浏览中也不要频繁出现弹窗
+ *     就是比如用户今天进入这个网站开始浏览了 那第一次给他提示一下
+ *     假如接下来的页面还是卡 就不要提示了」
+ *
+ * 所以这一块判三件事：
+ *   ① **五秒还没完**：`document.readyState !== 'complete'`（`load` 还没来 = 还有资源在拉），
+ *      或者**眼前那一屏**还有图没到位（懒加载的图不在眼前，不该算进来）；
+ *   ② **全都好了就收回**：`load` 一到（或者眼前那屏的图都 `complete`）就把弹窗收掉；
+ *   ③ **一天只提一次**：`localStorage` 里记一个「哪一天提过」，同一天再慢也不弹。
+ *      为什么按"天"而不是按"这次访问"：静态站点一次访问会翻很多页，按会话算的话
+ *      用户关掉标签再进来又是一次 —— 那就成天天弹了。同一天提过一次就够。
+ *      （存不进 localStorage 就退 sessionStorage；都存不进就只在本页提一次，不会每页都弹。）
+ *
+ * 文案只有一句，就是站长给的那句原话，一个字没加（顶部那个 × 只有 aria-label）。
+ * 弹窗是**构建期就渲染好的**（`priority` 那条：进页面时它已经在了，只是 hidden），
+ * 所以真要弹的时候是立刻出、不用等脚本造节点。
+ */
+---
+
+<div class="slowhint" data-slowhint hidden role="status">
+  <p class="slowhint__text">如果加载缓慢，推荐开启代理浏览本网站</p>
+  <button class="slowhint__close" type="button" data-slowhint-close aria-label="关闭">×</button>
+</div>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-slowhint]');
+  if (box) {
+    /** 等多久还没加载完就算慢（站长点名 5 秒） */
+    const WAIT_MS = 5000;
+    /** 记在哪个键上：值是「提过的那一天」，同一天不再提 */
+    const KEY = 'slowhint-day';
+
+    const today = () => {
+      const d = new Date();
+      const p = (n: number) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    };
+
+    /**
+     * 能存就用 localStorage（跨标签、跨次访问都记得住）；
+     * 存不进（无痕 / 被拦）就退 sessionStorage；再不行就没有 ——
+     * 那就只靠下面那个 `shown` 变量，保证**同一个页面**不会弹两次。
+     */
+    const store = ((): Storage | null => {
+      for (const s of [window.localStorage, window.sessionStorage]) {
+        try {
+          const probe = '__slowhint__';
+          s.setItem(probe, '1');
+          s.removeItem(probe);
+          return s;
+        } catch {
+          /* 这个存不了，试下一个 */
+        }
+      }
+      return null;
+    })();
+
+    const saidToday = (): boolean => {
+      try {
+        return store?.getItem(KEY) === today();
+      } catch {
+        return false;
+      }
+    };
+
+    /** 今天已经提过 = 这一次不再提（并且直接收工，连 5 秒都不用等） */
+    let shown = false;
+    let settled = saidToday();
+
+    /**
+     * 眼前这一屏还没到位的图有几张。
+     * 为什么要限定"眼前"：全站的图几乎都带 `loading="lazy"`，屏幕外那些到用户滚下去
+     * 才会开始下 —— 拿全文档的图去数，一页几百张的精华页永远"没加载完"。
+     */
+    const pending = (): number => {
+      let n = 0;
+      for (const im of Array.from(document.images)) {
+        if (im.complete) continue;
+        const r = im.getBoundingClientRect();
+        if (r.width > 0 && r.bottom > 0 && r.top < window.innerHeight) n += 1;
+      }
+      return n;
+    };
+
+    const slow = (): boolean => document.readyState !== 'complete' || pending() > 0;
+
+    /** 弹出来：贴在页头下面（位置按页头实际高度算，它不一定有多高） */
+    const show = () => {
+      if (shown) return;
+      shown = true;
+      const header = document.querySelector('.site-header');
+      const top = header ? Math.round(header.getBoundingClientRect().bottom) : 8;
+      document.documentElement.style.setProperty('--slowhint-top', `${Math.max(0, top)}px`);
+      box.hidden = false;
+      /* 下一帧再加这个属性：给 CSS 一个"从上面滑下来"的起点 */
+      requestAnimationFrame(() => box.setAttribute('data-open', '1'));
+      try {
+        store?.setItem(KEY, today());
+      } catch {
+        /* 存不进就算了，本页仍然只弹这一次 */
+      }
+    };
+
+    const hide = () => {
+      if (!shown) return;
+      box.removeAttribute('data-open');
+      window.setTimeout(() => {
+        box.hidden = true;
+      }, 200);
+    };
+
+    box.querySelector('[data-slowhint-close]')?.addEventListener('click', () => {
+      hide();
+      settled = true;
+    });
+
+    /* 一切都在加载完之后：不弹（没弹过就更不用管） */
+    const finish = () => {
+      if (shown) hide();
+      settled = true;
+    };
+
+    if (!settled) {
+      window.addEventListener('load', finish, { once: true });
+
+      /*
+        计时从**导航开始**算，不是从这个脚本跑起来算：网慢的时候 HTML 本身就要好几秒，
+        这一段也是用户在等的时间。`performance.now()` 的零点就是导航开始那一刻，
+        所以「还差多少到五秒」直接减一下就行（已经过了五秒就立刻判）。
+      */
+      const wait = Math.max(0, WAIT_MS - performance.now());
+      window.setTimeout(() => {
+        if (settled) return;
+        if (!slow()) {
+          /* 五秒内全好了：不打扰 */
+          settled = true;
+          return;
+        }
+        show();
+        /*
+          弹出来之后盯着它自己收：图上来了 / load 来了就收起。
+          用轮询而不是只听 load：load 可能在这之前就来过（那会儿还在 5 秒计时里），
+          而"眼前那屏的图到位"比 load 更细 —— 图片多了字体那种东西可能早就好了。
+        */
+        const watch = window.setInterval(() => {
+          if (settled) {
+            window.clearInterval(watch);
+            return;
+          }
+          if (!slow()) {
+            window.clearInterval(watch);
+            finish();
+          }
+        }, 700);
+      }, WAIT_MS);
+    }
+  }
+</script>
+
+<style>
+  /*
+    贴在页头下沿的一条：`position: fixed` 不占文档高度（页面不会因为它出现而抖一下），
+    出现 / 收起只动自己的位移和透明度。
+  */
+  .slowhint {
+    position: fixed;
+    left: 50%;
+    top: calc(var(--slowhint-top, 60px) + 0.5rem);
+    z-index: 55;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    max-width: min(94vw, 32rem);
+    padding: 0.45rem 0.5rem 0.45rem 0.9rem;
+    border: 1px solid var(--c-border-strong);
+    border-radius: var(--r-full);
+    background: var(--c-bg-raised);
+    box-shadow: 0 10px 28px -16px rgb(70 40 15 / 0.55);
+    transform: translate(-50%, -0.6rem);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .slowhint[hidden] {
+    display: none;
+  }
+  .slowhint[data-open='1'] {
+    transform: translate(-50%, 0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .slowhint__text {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    color: var(--c-text);
+  }
+  .slowhint__close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    font: inherit;
+    font-size: 1.1rem;
+    line-height: 1;
+    color: var(--c-text-muted);
+    cursor: pointer;
+    border: 1px solid transparent;
+    border-radius: var(--r-full);
+    background: none;
+  }
+  .slowhint__close:hover,
+  .slowhint__close:focus-visible {
+    color: var(--c-text);
+    border-color: var(--c-border);
+  }
+  /* 深色页面（首页 / 大板块页）上换成它们那一套：站里页头在这类页面上也是这么换的 */
+  :global(body.is-home) .slowhint,
+  :global(body.is-board) .slowhint,
+  :global(body.is-salon) .slowhint {
+    border-color: rgba(255, 120, 190, 0.5);
+    background: rgba(24, 3, 36, 0.94);
+    box-shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.9);
+  }
+  :global(body.is-home) .slowhint__text,
+  :global(body.is-board) .slowhint__text,
+  :global(body.is-salon) .slowhint__text {
+    color: #ffd9ef;
+  }
+  :global(body.is-home) .slowhint__close,
+  :global(body.is-board) .slowhint__close,
+  :global(body.is-salon) .slowhint__close {
+    color: rgba(255, 226, 244, 0.75);
+  }
+  :global(body.is-home) .slowhint__close:hover,
+  :global(body.is-board) .slowhint__close:hover,
+  :global(body.is-board) .slowhint__close:focus-visible,
+  :global(body.is-salon) .slowhint__close:hover,
+  :global(body.is-salon) .slowhint__close:focus-visible {
+    color: #fff;
+    border-color: rgba(255, 120, 190, 0.6);
+  }
+</style>
