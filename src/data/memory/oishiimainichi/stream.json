@@ -1,0 +1,13 @@
+{
+  "_readme": [
+    "「域主今天吃什么」记忆流页面的配置（页面 /oishiimainichi/）。",
+    "",
+    "条目不在这一份里：一天一个文件放在 days/<YYYY-MM-DD>.json，",
+    "编辑器和机器人写的是同一种文件，谁写都不会把别人那几天覆盖掉。",
+    "一天的形状见 src/utils/memory-stream.ts 头上那段说明。"
+  ],
+  "id": "oishiimainichi",
+  "title": "域主今天吃什么",
+  "route": "/oishiimainichi/",
+  "timelineId": "tl-mu6e19cb793"
+}

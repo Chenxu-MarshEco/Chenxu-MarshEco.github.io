@@ -1,0 +1,28 @@
+---
+/**
+ * 记忆流页面（根地址）：/dreamlogic、/oishiimainichi，以及以后编辑器里新建的那些。
+ *
+ * 页面长得和 /salon/、/bellie/ 一样（左时间轴 / 中间块 / 右成员 / 顶部搜索），
+ * 具体实现在 components/MemoryStreamPage.astro；这里只按数据目录生成路由。
+ *
+ * 数据在 src/data/memory/<id>/：stream.json 定标题和地址，days/*.json 是一天一块。
+ * 加一个新页面 = 加一个目录（编辑器以后会做这件事），重建一次就多一个地址。
+ */
+import MemoryStreamPage from '../components/MemoryStreamPage.astro';
+import { listMemoryStreams, type MemoryStreamConfig } from '../utils/memory-stream';
+
+export function getStaticPaths() {
+  return listMemoryStreams().map((config) => ({
+    params: { stream: config.id },
+    props: { config },
+  }));
+}
+
+interface Props {
+  config: MemoryStreamConfig;
+}
+
+const { config } = Astro.props;
+---
+
+<MemoryStreamPage config={config} />

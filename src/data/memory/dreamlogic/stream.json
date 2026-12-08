@@ -1,0 +1,13 @@
+{
+  "_readme": [
+    "「冰室梦日记」记忆流页面的配置（页面 /dreamlogic/）。",
+    "",
+    "条目不在这一份里：一天一个文件放在 days/<YYYY-MM-DD>.json，",
+    "编辑器和机器人写的是同一种文件，谁写都不会把别人那几天覆盖掉。",
+    "一天的形状见 src/utils/memory-stream.ts 头上那段说明。"
+  ],
+  "id": "dreamlogic",
+  "title": "冰室梦日记",
+  "route": "/dreamlogic/",
+  "timelineId": "tl-mu6e19cb793"
+}

@@ -66,7 +66,10 @@ const diaryNode = flatBoards.find((f) => f.node.id === DIARY_ID);
   「域主今天吃什么」建好，这里下一次构建就自动接上地址和封面（不写死 id）；
   还没建的时候只显示名字、不跳转 —— 不造一个点了 404 的链接。
 */
-const RECORD_TITLES = ['冰室梦日记', '域主今天吃什么'];
+const RECORD_TITLES = [
+  { title: '冰室梦日记', href: '/dreamlogic/' },
+  { title: '域主今天吃什么', href: '/oishiimainichi/' },
+];
 
 /**
  * 一条记录按钮：铃忆那颗用回它原来的头像（就是原来左下角那颗胶囊的头像），
@@ -87,10 +90,11 @@ function recordOf(entry: FlatNode | undefined, fallbackTitle: string, fallbackHr
 
 const records = [
   { ...recordOf(diaryNode, '铃忆的冰室日记', '/huaya/01nikki'), avatar: variantUrl(DIARY_AVATAR, 400) },
-  ...RECORD_TITLES.map((t) =>
+  ...RECORD_TITLES.map(({ title, href }) =>
     recordOf(
-      flatBoards.find((f) => String(f.node.title ?? '').trim() === t),
-      t
+      flatBoards.find((f) => String(f.node.title ?? '').trim() === title),
+      title,
+      href
     )
   ),
 ];
