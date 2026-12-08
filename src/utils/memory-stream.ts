@@ -329,13 +329,18 @@ function loadAll(): Map<string, Loaded> {
       /* 默认插日期头（和精华 / 圣经一样）；只有说明确关掉才不插 */
       dayHeads: raw.dayHeads !== false,
     };
+    /*
+      从早到晚（`${date} ${time}` 升序，同刻按 id），和精华 / 圣经一条规则。
+      ⚠ 时刻要**先补零**再比：手填的「7:35」直接按字符串比会排到「10:00」后面
+      （'1' < '7'），同一天里顺序就反了 —— 站长的第一条美食记录就是 7:35。
+    */
+    const clockOf = (t: string): string => (t ? t.padStart(5, '0') : '00:00');
     const entries = (
       source === 'notes' ? readNotes(config.notesSub, config.author) : readDays(path.join(base, 'days'))
     )
-      /* 和精华 / 圣经一条规则：从早到晚（`${date} ${time}` 升序，同刻按 id） */
       .sort(
         (a, b) =>
-          `${a.date} ${a.time || '00:00'}`.localeCompare(`${b.date} ${b.time || '00:00'}`) ||
+          `${a.date} ${clockOf(a.time)}`.localeCompare(`${b.date} ${clockOf(b.time)}`) ||
           a.id.localeCompare(b.id)
       );
     cache.set(id, { config, entries });
