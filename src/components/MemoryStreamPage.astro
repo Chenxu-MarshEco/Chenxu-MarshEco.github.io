@@ -1164,6 +1164,88 @@ const salonEmpty = '';
   };
   syncEraDays();
   window.addEventListener('salon:chunks', syncEraDays);
+
+  /* ============================================================
+     封面的「移上去放大浏览」（站长 2026-12-08）
+     ------------------------------------------------------------
+     原话：「条目的正文部分加回封面图 且可以鼠标移上去放大浏览 和点开大图浏览」。
+     点开大图那条走全站那个灯箱（components/ImageZoom.astro：构建期写好的
+     data-full / data-full-avif，点一下 `img[data-zoom]` 就开）—— 这里只补前面那一半。
+
+     为什么浮一层 fixed 的，而不是让缩略图自己 scale：
+       条目上有 `contain: content`（含 paint），放大出去会被自己那一块裁掉；
+       要让缩略图在场内长到「看得清」那么大，又会把下面整条流推下去。
+       所以移上去时在大图旁边浮一张（fixed，不占文档高度、不挤动任何东西），
+       移开就收 —— 和成员名片那一套是一个思路。
+
+     只在真有鼠标的设备上开（`(hover: hover)` + 精细指针）：触屏上没有「移上去」，
+     手指点图应该直接开灯箱，不该先冒一张浮图出来。
+     ============================================================ */
+  const peekBox = document.createElement('div');
+  peekBox.className = 'salon__peek';
+  peekBox.setAttribute('aria-hidden', 'true');
+  const peekImg = document.createElement('img');
+  peekImg.alt = '';
+  peekImg.decoding = 'async';
+  peekBox.appendChild(peekImg);
+  document.body.appendChild(peekBox);
+
+  /** 现在浮着的是哪张（缩略图元素）；null = 没浮 */
+  let peeking: HTMLImageElement | null = null;
+
+  const hidePeek = () => {
+    peeking = null;
+    peekBox.removeAttribute('data-open');
+  };
+
+  /** 摆位置：优先摆在缩略图右边，放不下就左边，再放不下就居中；纵向夹在视口里 */
+  const placePeek = (thumb: HTMLImageElement) => {
+    if (peeking !== thumb) return;
+    const w = peekBox.offsetWidth;
+    const h = peekBox.offsetHeight;
+    if (!w || !h) return;
+    const r = thumb.getBoundingClientRect();
+    const gap = 14;
+    const pad = 8;
+    let x = r.right + gap;
+    if (x + w > window.innerWidth - pad) x = r.left - w - gap;
+    if (x < pad) x = Math.max(pad, (window.innerWidth - w) / 2);
+    let y = r.top;
+    if (y + h > window.innerHeight - pad) y = window.innerHeight - h - pad;
+    if (y < pad) y = pad;
+    peekBox.style.left = `${Math.round(x)}px`;
+    peekBox.style.top = `${Math.round(y)}px`;
+  };
+
+  const showPeek = (thumb: HTMLImageElement) => {
+    const url = thumb.dataset.peek || thumb.currentSrc || thumb.src;
+    if (!url) return;
+    peeking = thumb;
+    if (peekImg.getAttribute('src') !== url) peekImg.setAttribute('src', url);
+    peekBox.setAttribute('data-open', '1');
+    /* 图从缓存里来的时候不会再触发 load —— 两条路都接（不然浮在左上角） */
+    if (peekImg.complete && peekImg.naturalWidth) placePeek(thumb);
+    else peekImg.addEventListener('load', () => placePeek(thumb), { once: true });
+  };
+
+  if (window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches) {
+    /* 事件委托：条目是分块插进来的，一个个挂监听跟不上 */
+    listBox?.addEventListener('pointerover', (ev) => {
+      const t = ev.target as HTMLElement | null;
+      const thumb = t?.closest<HTMLImageElement>('.salon__pic--thumb img');
+      if (!thumb || thumb === peeking) return;
+      showPeek(thumb);
+    });
+    listBox?.addEventListener('pointerout', (ev) => {
+      const t = ev.target as HTMLElement | null;
+      const thumb = t?.closest<HTMLImageElement>('.salon__pic--thumb img');
+      if (thumb && thumb === peeking) hidePeek();
+    });
+    /* 一滚就收（固定定位的那张不会自己跟着走）；点图开灯箱时也收 */
+    window.addEventListener('scroll', hidePeek, { passive: true, capture: true });
+    window.addEventListener('salon:chunks', hidePeek);
+    document.addEventListener('click', hidePeek, true);
+  }
 </script>
 
 <style>
@@ -1590,6 +1672,72 @@ const salonEmpty = '';
     max-width: min(100%, 520px);
     border: 1px solid rgba(255, 120, 190, 0.42);
     border-radius: 10px;
+  }
+  /*
+    封面缩略图（铃忆的冰室日记：一天一张报告卡）。
+    为什么是 170×212 的裁切框：那些「封面」其实是两种东西 ——
+    `-card` 是 1080×1350 的卡片，`-report` 是 1080×5000 多的长截图。
+    统一裁成 4:5（对齐顶部，报告卡的开头就是那天的大标题）：
+      · 一天一块的流里高度可控，不会被长截图一条占掉一屏；
+      · 移上去浮一张大的（见脚注那段 peek）、点一下开灯箱，长截图在那儿随便放大看字。
+  */
+  .salon__list :global(.salon__pic--thumb) {
+    width: 170px;
+    max-width: 42%;
+    margin-top: 0.55rem;
+  }
+  .salon__list :global(.salon__pic--thumb img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    height: auto;
+    max-width: 100%;
+    object-fit: cover;
+    object-position: top center;
+    cursor: zoom-in;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .salon__list :global(.salon__pic--thumb img:hover) {
+    border-color: rgba(255, 160, 210, 0.9);
+    box-shadow: 0 0 0 1px rgba(255, 120, 190, 0.35), 0 10px 26px -14px rgba(255, 79, 163, 0.95);
+  }
+  /*
+    移上去浮出来的那张大图（fixed，不挤动任何东西、也绕开条目上的 contain）。
+    是一个裁切框：宽到 560、高最多 72vh，图按 560 宽铺进去 ——
+    卡片那种整张都看得见，长截图（报告卡 1080×5000 多）露出上面那一截能读的部分，
+    想看全就点一下开灯箱（那儿有放大 / 缩小和拖动）。
+    ⚠ 这个框是脚本 createElement 出来挂到 body 上的，身上没有本页的作用域属性，
+      所以只能写成 :global()。
+  */
+  :global(.salon__peek) {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 80;
+    width: min(560px, 46vw);
+    max-height: 72vh;
+    overflow: hidden;
+    border: 1px solid rgba(255, 120, 190, 0.6);
+    border-radius: 12px;
+    background: #1e0730;
+    box-shadow: 0 24px 60px -22px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 79, 163, 0.25);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+  }
+  :global(.salon__peek[data-open='1']) {
+    opacity: 1;
+  }
+  :global(.salon__peek img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* 触屏没有「移上去」这回事：那条路只在真有鼠标的设备上开（见脚注的 matchMedia） */
+  @media (max-width: 760px) {
+    .salon__list :global(.salon__pic--thumb) {
+      width: 130px;
+      max-width: 46%;
+    }
   }
   /* 长文字折起来：裁剪只挂在 `.is-clamped` 上，这个类**只有脚本加** */
   .salon__list :global(.salon__text.is-clamped) {

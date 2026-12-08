@@ -798,6 +798,20 @@
       </div>
     </div>
 
+    <!--
+      记忆流（2026-12-08）：src/data/memory/<id>/
+      左边时间轴 / 中间一条一块 / 右边成员统计 的那一类页面
+      （冰室梦日记、域主今天吃什么、铃忆的冰室日记）。一天一个文件，
+      编辑器和机器人写的是同一种，谁写都不会覆盖别人那天。
+    -->
+    <div class="modal" id="memory-modal" hidden>
+      <div class="modal__mask" data-close="1"></div>
+      <div class="modal__panel modal__panel--full" role="dialog" aria-modal="true" aria-label="记忆流">
+        <h3 class="modal__title">记忆流</h3>
+        <div id="memory-editor"></div>
+      </div>
+    </div>
+
     <!-- 隐藏的封面文件输入 -->
     <input type="file" id="cover-file" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" hidden />
 

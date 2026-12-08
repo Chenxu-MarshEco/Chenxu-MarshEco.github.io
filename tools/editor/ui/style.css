@@ -5391,3 +5391,118 @@ body.pblock-dragging * {
 }
 
 
+
+/* ---------------- 记忆流面板（src/data/memory/<id>/，2026-12-08） ----------------
+   左：页面清单；右：这一页的字段 + 块。窄屏叠起来。 */
+.wmem {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .wmem {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.wmem__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wmem__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.wmem__item span {
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+.wmem__item:hover {
+  border-color: var(--accent);
+}
+.wmem__item.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.wmem__add {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wmem__main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.wmem__blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.wmem__block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px;
+  border-radius: var(--r-sm);
+  font-size: 12.5px;
+}
+.wmem__block.is-active {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.wmem__block a {
+  color: var(--text);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wmem__block a:hover {
+  color: var(--accent);
+}
+.wmem__block em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+.wmem__date {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+.wmem__tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.wmem__entries {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wmem__line {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 10px;
+}
+@media (max-width: 720px) {
+  .wmem__line {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1031,8 +1031,50 @@ GitHub 账号**。用户要的是「黎语堂有自己的注册用户」而且�
   用户点一次保存不会被洗掉）。顺序也**按原来那份走**，不在这里重排
   （站点 `src/utils/salon.ts` 自己会按日期排）。
 
-### 「成员」—— `salon.json` 的 `members`
+### 「记忆流」—— `src/data/memory/<id>/`（2026-12-08 加）
 
+站点上那**一类页面**的编辑面板：左边时间轴、中间一条一块（成员 + 时间 + 正文）、
+右边成员统计、顶上一根搜索（和冰室精华 / 铃忆圣经同一套架构，
+站点那边是 `components/MemoryStreamPage.astro`）。现在站上三页：
+
+| 地址 | 数据 | 说明 |
+| --- | --- | --- |
+| `/dreamlogic/` | `src/data/memory/dreamlogic/` | 冰室梦日记（空页，等填） |
+| `/oishiimainichi/` | `src/data/memory/oishiimainichi/` | 域主今天吃什么（空页，等填） |
+| `/huaya/01nikki/` | `src/data/memory/01nikki/` | 铃忆的冰室日记：**一条 = 一篇手记**，这里只认领，不存正文 |
+
+数据两层，`stream.json` 是"这一页的壳"，`days/<日期>.json` 是一天一块：
+
+```
+src/data/memory/<id>/
+  stream.json          { id, title, route, timelineId, chunkId, source, notesSub, author, dayHeads }
+  days/2026-12-08.json { date, entries: [{ time, qq, name, memberId, text, comment, link, linkText, images }] }
+```
+
+- **一天一个文件**：编辑器和机器人写的是同一种，保存也只写"那一天"——
+  机器人今天投了一块、你在编辑器里改昨天，两边互不覆盖（`handleMemory` 里
+  `saveDay` 只碰 `<日期>.json` 一个文件）。
+- **面板怎么用**：左边是页面清单（底下「＋ 新建一页」填 id / 标题 / 地址就建出来，
+  会顺手构建一次）；右边上半是这一页的壳（标题 / 地址 / 分块地址 / 时间轴 /
+  换日插不插日期 / 数据来源），下半是块：选一个日期打开它，一条一张卡片
+  （时刻 / 署名 / QQ / 成员 / 正文 / 评语 / 链接 / 链接文字 / 图片，一行一张图）。
+- **「来自手记」的那一页不在这里存正文**：`source: 'notes'` 时面板只列出
+  "会长出哪些块"（`notesSub` 认领的手记），正文去「手记」面板改；
+  改「认领的手记 / 署名」这两个条件才会影响它。
+- **分块地址**（`chunkId`）默认等于 id：页面可以住在别处（日记那页在大板块树里，
+  地址是 `/huaya/01nikki/`），但分块和搜索索引还是挂在根地址上
+  （`/<chunkId>/chunk/<n>.json`、`/<chunkId>.json`）—— 否则要给 `/[board]/[dir]/chunk/`
+  再开一条路由。
+- **发布放行**：`tools/publish/gate.mjs` 的 `ALLOW` 里加了
+  `src/data/memory/<id>/days/<日期>.json`（机器人投一天也能自己发出去），
+  **`stream.json` 不在里面** —— 改页面的壳要走站长。
+- 接口：`GET /api/memory`（三页的壳 + 每天 + 时间轴 / 成员清单）、
+  `POST /api/memory`，`action` 有 `createStream` / `saveStream` / `saveDay` /
+  `deleteDay` / `deleteStream`（删一页要 `confirm` 填那一页的 id）。
+- 验收：`node tools/checks/memory-stream-check.mjs`（真构建 + 真浏览器：
+  块数 = 手记数、正文 = 标题、上翻补全、搜索、点一块进手记、封面缩略图 / 悬停浮图 / 灯箱）。
+
+### 「成员」—— `salon.json` 的 `members`
 一人一张卡片：头像（走图片接入口，可清空；留空时页面上画一个带首字的占位圆）、
 名字、**马甲**（芯片式，可以填很多条）、头像地址、**介绍页**、删除
 （**会先告诉你有多少条精华会变成「未知成员」**）、

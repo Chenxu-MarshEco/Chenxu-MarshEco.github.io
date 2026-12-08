@@ -295,6 +295,21 @@ const cases = [
     badIncludes: 'public/data/group-summaries/我自己写的.txt',
   },
   {
+    name: '★ 记忆流的那一天（机器人投的一块）→ 放行',
+    args: {
+      actor: 'random-guest',
+      event: 'push',
+      files: ['src/data/memory/dreamlogic/days/2026-12-08.json'],
+    },
+    allow: true,
+  },
+  {
+    name: '★ 记忆流页面的「壳」（stream.json：标题 / 地址）→ 拦住（改页面要走站长）',
+    args: { actor: 'random-guest', event: 'push', files: ['src/data/memory/dreamlogic/stream.json'] },
+    allow: false,
+    badIncludes: 'src/data/memory/dreamlogic/stream.json',
+  },
+  {
     name: '★ 免审名单里的人（机器人）改首页版块数据 → **放行**（用户 2026-10-07 的要求：协作者直接推流）',
     args: { actor: 'SSWTLZZ69', event: 'push', files: ['src/data/home-boards.json'] },
     allow: true,

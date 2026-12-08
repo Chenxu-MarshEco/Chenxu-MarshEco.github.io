@@ -219,6 +219,10 @@ const els = {
   memEditor: $('mem-editor'),
   memSave: $('mem-save'),
 
+  /* 记忆流（src/data/memory/<id>/）：左边时间轴 / 中间一条一块 / 右边成员 的那一类页面 */
+  memoryModal: $('memory-modal'),
+  memoryEditor: $('memory-editor'),
+
   toast: $('toast'),
 };
 
@@ -2574,6 +2578,12 @@ const WORKSPACES = [
   */
   { id: 'copy', label: '文案', hint: '站点上那些介绍 / 说明句：改掉或清空（清空 = 那一块不显示）' },
   /*
+    记忆流（2026-12-08）：一类页面（左边时间轴 / 中间一条一块 / 右边成员统计）。
+    目前在站上的三页：冰室梦日记 /dreamlogic、域主今天吃什么 /oishiimainichi、
+    铃忆的冰室日记 /huaya/01nikki（这一页的每一条是一篇手记，正文去「手记」面板改）。
+  */
+  { id: 'memory', label: '记忆流', hint: '冰室梦日记 / 域主今天吃什么 / 铃忆的冰室日记这一类页面：一天一块，可新建' },
+  /*
     共享编辑器（2026-10-12）：
       collab    协作（人人都有）：我是谁 / 谁刚推了什么 / 发布上线；
       versions  版本回滚（**只有站长**）：ownerOnly 的那一条在别人的编辑器里
@@ -2613,6 +2623,7 @@ function closeWorkspace(id) {
   else if (id === 'members') closeMembersModal();
   else if (id === 'announce') closeAnnounceModal();
   else if (id === 'copy') closeCopyModal();
+  else if (id === 'memory') closeMemoryModal();
   else if (id === 'collab') closeCollabModal();
   else if (id === 'versions') closeVersionsModal();
   /*
@@ -2655,6 +2666,7 @@ async function openWorkspace(id) {
   else if (id === 'members') await openMembersModal();
   else if (id === 'announce') await openAnnounceModal();
   else if (id === 'copy') await openCopyModal();
+  else if (id === 'memory') await openMemoryModal();
   else if (id === 'collab') await openCollabModal();
   else if (id === 'versions') await openVersionsModal();
 }
@@ -17359,6 +17371,7 @@ function bindEvents() {
     [els.icechartModal, closeIceChartModal],
     [els.essencesModal, closeEssencesModal],
     [els.membersModal, closeMembersModal],
+    [els.memoryModal, closeMemoryModal],
     /* 共享编辑器（2026-10-12）：协作人人都有，版本只有站长的编辑器会打开 */
     [els.collabModal, closeCollabModal],
     [els.versionsModal, closeVersionsModal],
@@ -17454,6 +17467,7 @@ function bindEvents() {
         [els.icechartModal, closeIceChartModal],
         [els.essencesModal, closeEssencesModal],
         [els.membersModal, closeMembersModal],
+        [els.memoryModal, closeMemoryModal],
         [els.collabModal, closeCollabModal],
         [els.versionsModal, closeVersionsModal],
       ]) {
@@ -17558,6 +17572,579 @@ async function init() {
 
   setDirty(false);
   await loadMarked();
+}
+
+/* ---------------------------------------------------------------
+   记忆流（src/data/memory/<id>/，2026-12-08）
+
+   站点上那一类页面：左边时间轴、中间一条一块、右边成员统计（和精华 / 圣经一套架构）。
+   数据一层：一天一个文件（`days/<日期>.json`），编辑器和机器人写同一种 ——
+   所以这里保存也只写"那一天"，绝不整份重写（重写会把机器人刚写的那天冲掉）。
+
+   `source: 'notes'` 的那一页（铃忆的冰室日记）**不在面板里存正文**：
+   它的每一条就是一篇手记，正文去「手记」面板改；这里只显示会长出哪些块，
+   以及能改「认领哪个 subs / 署名给谁」这两个条件。
+   --------------------------------------------------------------- */
+let memoryData = null;      // { streams, timelines, members }
+let memoryPick = '';        // 选中的那一页 id
+let memoryDay = '';         // 展开的那一天（days 那一类才有）
+let memoryCreating = false; // 正在填「新建一页」
+
+async function openMemoryModal() {
+  markWorkspaceActive('memory');
+  els.memoryModal.hidden = false;
+  els.memoryEditor.textContent = '正在读取…';
+  try {
+    memoryData = await apiGet('/api/memory');
+  } catch (err) {
+    els.memoryEditor.textContent = `读取失败：${err.message}`;
+    return;
+  }
+  if (!memoryData.streams.some((s) => s.id === memoryPick)) {
+    memoryPick = memoryData.streams[0]?.id ?? '';
+    memoryDay = '';
+  }
+  renderMemoryPanel();
+}
+
+function closeMemoryModal() {
+  els.memoryModal.hidden = true;
+}
+
+/** 现在选中的那一页 */
+const memoryCurrent = () => (memoryData?.streams ?? []).find((s) => s.id === memoryPick) || null;
+
+function renderMemoryPanel() {
+  const { body, status } = panelShell(els.memoryEditor, {
+    hint:
+      '这一类页面一天一块：左边时间轴、中间一条条、右边成员统计。' +
+      '保存是按「一天」写的 —— 机器人也在往同一批天文件里写，谁也冲不掉谁。',
+    group: 'memory',
+  });
+  status.textContent = '';
+
+  const wrap = document.createElement('div');
+  wrap.className = 'wmem';
+  body.appendChild(wrap);
+
+  /* ---------------- 左：页面清单 ---------------- */
+  const left = panelBox('页面');
+  const list = document.createElement('div');
+  list.className = 'wmem__list';
+  for (const s of memoryData.streams ?? []) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'wmem__item' + (s.id === memoryPick ? ' is-active' : '');
+    const t = document.createElement('b');
+    t.textContent = s.title || s.id;
+    const m = document.createElement('span');
+    m.textContent = s.route;
+    b.append(t, m);
+    b.addEventListener('click', () => {
+      memoryPick = s.id;
+      memoryDay = '';
+      memoryCreating = false;
+      renderMemoryPanel();
+    });
+    list.appendChild(b);
+  }
+  if (!(memoryData.streams ?? []).length) {
+    const p = document.createElement('p');
+    p.className = 'hint';
+    p.textContent = '一页都没有，点下面「＋ 新建一页」。';
+    list.appendChild(p);
+  }
+  left.appendChild(list);
+
+  const addWrap = document.createElement('div');
+  addWrap.className = 'wmem__add';
+  const addBtn = panelBtn('＋ 新建一页', '建一个新的地址和一份空数据，再慢慢往里写', () => {
+    memoryCreating = !memoryCreating;
+    renderMemoryPanel();
+  });
+  addWrap.appendChild(addBtn);
+  if (memoryCreating) {
+    addWrap.appendChild(memoryCreateForm(status));
+  }
+  left.appendChild(addWrap);
+  wrap.appendChild(left);
+
+  /* ---------------- 右：这一页 ---------------- */
+  const right = document.createElement('div');
+  right.className = 'wmem__main';
+  const cur = memoryCurrent();
+  if (!cur) {
+    const p = document.createElement('p');
+    p.className = 'hint';
+    p.textContent = '左边选一页（或者新建一页）。';
+    right.appendChild(p);
+    wrap.appendChild(right);
+    return;
+  }
+
+  right.appendChild(memoryMetaBox(cur, status));
+  right.appendChild(memoryBlocksBox(cur, status));
+  wrap.appendChild(right);
+}
+
+/** 新建一页那张小表单（id / 标题 / 地址） */
+function memoryCreateForm(status) {
+  const box = panelBox('新建一页');
+  const idInput = document.createElement('input');
+  idInput.className = 'input';
+  idInput.placeholder = 'dreamlogic';
+  idInput.autocomplete = 'off';
+  const titleInput = document.createElement('input');
+  titleInput.className = 'input';
+  titleInput.placeholder = '冰室梦日记';
+  const routeInput = document.createElement('input');
+  routeInput.className = 'input';
+  routeInput.placeholder = '/dreamlogic/';
+  idInput.addEventListener('input', () => {
+    if (!routeInput.value.trim()) routeInput.placeholder = `/${idInput.value.trim() || 'xxx'}/`;
+  });
+
+  box.appendChild(panelRow('id', idInput, '地址里那一段，也是数据目录名（小写字母 / 数字 / 短横线）'));
+  box.appendChild(panelRow('标题', titleInput));
+  box.appendChild(panelRow('地址', routeInput, '留空就按 id 生成 /<id>/；已经挂在版块树里的一页要写那个地址'));
+
+  const go = panelBtn('建出来', '写 stream.json 并构建一次', async () => {
+    const id = idInput.value.trim();
+    if (!id) {
+      toast('先填 id', true);
+      return;
+    }
+    go.disabled = true;
+    go.textContent = '正在建…';
+    try {
+      const r = await apiPost('/api/memory', {
+        action: 'createStream',
+        id,
+        title: titleInput.value.trim() || id,
+        route: routeInput.value.trim() || `/${id}/`,
+      });
+      memoryData = { ...memoryData, streams: r.streams };
+      memoryPick = id;
+      memoryCreating = false;
+      memoryDay = '';
+      renderMemoryPanel();
+      toast('建好了');
+    } catch (err) {
+      toast(err.message, true);
+      go.disabled = false;
+      go.textContent = '建出来';
+    }
+  }, true);
+  box.appendChild(go);
+  return box;
+}
+
+/** 「这一页」：标题 / 地址 / 时间轴 / 来源 */
+function memoryMetaBox(cur, status) {
+  const box = panelBox('这一页');
+  const draft = { ...cur };
+
+  const title = document.createElement('input');
+  title.className = 'input';
+  title.value = draft.title || '';
+  title.addEventListener('input', () => {
+    draft.title = title.value;
+    status.textContent = '这一页有改动没保存';
+    status.classList.add('is-dirty');
+  });
+  box.appendChild(panelRow('标题', title, '页面上的大标题，也是首页那颗按钮上的字'));
+
+  const route = document.createElement('input');
+  route.className = 'input';
+  route.value = draft.route || '';
+  route.addEventListener('input', () => {
+    draft.route = route.value;
+    status.textContent = '这一页有改动没保存';
+    status.classList.add('is-dirty');
+  });
+  box.appendChild(
+    panelRow('地址', route, '必须写成 /xxx/。挂在版块树里的那一页（/huaya/01nikki/）要写它原来的地址')
+  );
+
+  const chunk = document.createElement('input');
+  chunk.className = 'input';
+  chunk.value = draft.chunkId || '';
+  chunk.addEventListener('input', () => {
+    draft.chunkId = chunk.value;
+    status.textContent = '这一页有改动没保存';
+    status.classList.add('is-dirty');
+  });
+  box.appendChild(panelRow('分块地址', chunk, '分块和搜索索引挂在这一段下面：/<这一段>/chunk/<n>.json、/<这一段>.json'));
+
+  const tl = document.createElement('select');
+  tl.className = 'input';
+  const optNone = document.createElement('option');
+  optNone.value = '';
+  optNone.textContent = '（不放时间轴）';
+  tl.appendChild(optNone);
+  for (const t of memoryData.timelines ?? []) {
+    const o = document.createElement('option');
+    o.value = t.id;
+    o.textContent = `${t.title}（${t.id}）`;
+    tl.appendChild(o);
+  }
+  if (draft.timelineId && !(memoryData.timelines ?? []).some((t) => t.id === draft.timelineId)) {
+    const o = document.createElement('option');
+    o.value = draft.timelineId;
+    o.textContent = `${draft.timelineId}（这条时间轴已经不在了）`;
+    tl.appendChild(o);
+  }
+  tl.value = draft.timelineId || '';
+  tl.addEventListener('change', () => {
+    draft.timelineId = tl.value;
+    status.textContent = '这一页有改动没保存';
+    status.classList.add('is-dirty');
+  });
+  box.appendChild(panelRow('左边的时间轴', tl, '原样放上去，不会加减任何点或时间段'));
+
+  const heads = document.createElement('input');
+  heads.type = 'checkbox';
+  heads.checked = draft.dayHeads !== false;
+  heads.addEventListener('change', () => {
+    draft.dayHeads = heads.checked;
+    status.textContent = '这一页有改动没保存';
+    status.classList.add('is-dirty');
+  });
+  box.appendChild(panelRow('换日插一行日期', heads, '一天一块的页面不用插（日期本来就写在每条上）'));
+
+  const source = document.createElement('select');
+  source.className = 'input';
+  for (const [v, label] of [['days', '自己写（一天一个文件）'], ['notes', '来自手记（一条 = 一篇手记）']]) {
+    const o = document.createElement('option');
+    o.value = v;
+    o.textContent = label;
+    source.appendChild(o);
+  }
+  source.value = draft.source || 'days';
+  source.addEventListener('change', () => {
+    draft.source = source.value;
+    status.textContent = '这一页有改动没保存';
+    status.classList.add('is-dirty');
+  });
+  box.appendChild(
+    panelRow('数据来源', source, '「来自手记」那一页不在下面存正文：它的每一条就是站里的一篇手记')
+  );
+
+  if ((draft.source || 'days') === 'notes') {
+    const sub = document.createElement('input');
+    sub.className = 'input';
+    sub.value = draft.notesSub || '';
+    sub.placeholder = 'page-muu0iohn';
+    sub.addEventListener('input', () => {
+      draft.notesSub = sub.value;
+      status.textContent = '这一页有改动没保存';
+      status.classList.add('is-dirty');
+    });
+    box.appendChild(
+      panelRow('认领的手记', sub, '手记的 subs 里有这一项，就会长成这一页的一块（和版块页收文章一个规矩）')
+    );
+
+    const author = document.createElement('input');
+    author.className = 'input';
+    author.value = draft.author || '';
+    author.placeholder = '铃忆';
+    author.addEventListener('input', () => {
+      draft.author = author.value;
+      status.textContent = '这一页有改动没保存';
+      status.classList.add('is-dirty');
+    });
+    box.appendChild(panelRow('署名', author, '这些块算谁的（写成员名 / 群名片 / QQ 号都行）'));
+  }
+
+  const save = panelBtn('保存这一页', '写 stream.json 并构建一次', async () => {
+    save.disabled = true;
+    const was = save.textContent;
+    save.textContent = '正在保存…';
+    try {
+      const r = await apiPost('/api/memory', { action: 'saveStream', id: cur.id, config: draft });
+      memoryData = { ...memoryData, streams: r.streams };
+      status.textContent = r.built ? '已保存并重新构建' : `已保存（构建没成功：${String(r.output || '').slice(0, 120)}）`;
+      status.classList.remove('is-dirty');
+      renderMemoryPanel();
+      toast('保存好了');
+    } catch (err) {
+      toast(err.message, true);
+    } finally {
+      save.disabled = false;
+      save.textContent = was;
+    }
+  }, true);
+  box.appendChild(save);
+  return box;
+}
+
+/** 「块」：days 那一类给一天的编辑；notes 那一类只列会长出哪些块 */
+function memoryBlocksBox(cur, status) {
+  const box = panelBox('块');
+
+  if ((cur.source || 'days') === 'notes') {
+    const blocks = cur.noteBlocks ?? [];
+    const p = document.createElement('p');
+    p.className = 'hint';
+    p.textContent = `${blocks.length} 篇手记会长成这一页的块。正文在「手记」面板里改，这里只认领哪些手记进来。`;
+    box.appendChild(p);
+    const list = document.createElement('div');
+    list.className = 'wmem__blocks';
+    for (const n of [...blocks].reverse()) {
+      const row = document.createElement('div');
+      row.className = 'wmem__block';
+      const d = document.createElement('span');
+      d.className = 'wmem__date';
+      d.textContent = n.date;
+      const a = document.createElement('a');
+      a.textContent = n.title || n.slug;
+      a.href = n.href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      row.append(d, a);
+      if (n.draft) {
+        const tag = document.createElement('em');
+        tag.textContent = '草稿';
+        row.appendChild(tag);
+      }
+      list.appendChild(row);
+    }
+    box.appendChild(list);
+    return box;
+  }
+
+  /* days 那一类：先挑一天，再改这一天的条 */
+  const days = cur.days ?? [];
+  const tools = document.createElement('div');
+  tools.className = 'wmem__tools';
+  const dateInput = document.createElement('input');
+  dateInput.type = 'date';
+  dateInput.className = 'input input--sm';
+  dateInput.value = memoryDay || '';
+  tools.appendChild(dateInput);
+  tools.appendChild(
+    panelBtn('打开这一天', '在下面编辑这一天（没有就新建）', () => {
+      const d = dateInput.value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+        toast('先选一个日期', true);
+        return;
+      }
+      memoryDay = d;
+      renderMemoryPanel();
+    })
+  );
+  box.appendChild(tools);
+
+  if (!days.length && !memoryDay) {
+    const p = document.createElement('p');
+    p.className = 'hint';
+    p.textContent = '这一天一页还没有块。上面选个日期，打开它开始写。';
+    box.appendChild(p);
+  }
+
+  const list = document.createElement('div');
+  list.className = 'wmem__blocks';
+  for (const d of [...days].reverse()) {
+    const row = document.createElement('div');
+    row.className = 'wmem__block' + (d.date === memoryDay ? ' is-active' : '');
+    const dt = document.createElement('span');
+    dt.className = 'wmem__date';
+    dt.textContent = d.date;
+    const cnt = document.createElement('span');
+    cnt.textContent = `${(d.entries ?? []).length} 条`;
+    const open = panelBtn('编辑', '在下面改这一天', () => {
+      memoryDay = d.date;
+      renderMemoryPanel();
+    });
+    row.append(dt, cnt, open);
+    list.appendChild(row);
+  }
+  box.appendChild(list);
+
+  if (memoryDay) box.appendChild(memoryDayForm(cur, status));
+  return box;
+}
+
+/** 某一天的编辑：一张小卡片一条 */
+function memoryDayForm(cur, status) {
+  const day = (cur.days ?? []).find((d) => d.date === memoryDay);
+  const entries = JSON.parse(JSON.stringify(day?.entries ?? []));
+  const box = panelBox(`这一天：${memoryDay}`);
+
+  const rows = document.createElement('div');
+  rows.className = 'wmem__entries';
+  box.appendChild(rows);
+
+  const paint = () => {
+    rows.textContent = '';
+    entries.forEach((e, i) => {
+      rows.appendChild(
+        memoryEntryCard(e, i, () => {
+          entries.splice(i, 1);
+          paint();
+        })
+      );
+    });
+    if (!entries.length) {
+      const p = document.createElement('p');
+      p.className = 'hint';
+      p.textContent = '这一天还没有条目。';
+      rows.appendChild(p);
+    }
+  };
+
+  const addRow = document.createElement('div');
+  addRow.className = 'wmem__tools';
+  addRow.appendChild(
+    panelBtn('＋ 加一条', '在这一天末尾加一条', () => {
+      entries.push({ time: '', qq: '', name: '', memberId: '', text: '', comment: '', link: '', linkText: '', images: [] });
+      paint();
+    })
+  );
+  box.appendChild(addRow);
+
+  const save = panelBtn('保存这一天', '只写这一天的文件（机器人写的别的天不受影响）', async () => {
+    save.disabled = true;
+    const was = save.textContent;
+    save.textContent = '正在保存…';
+    try {
+      const r = await apiPost('/api/memory', { action: 'saveDay', id: cur.id, date: memoryDay, entries });
+      memoryData = { ...memoryData, streams: r.streams };
+      status.textContent = r.built ? '这一天保存好了，已重新构建' : `已保存（构建没成功：${String(r.output || '').slice(0, 120)}）`;
+      status.classList.remove('is-dirty');
+      renderMemoryPanel();
+      toast('保存好了');
+    } catch (err) {
+      toast(err.message, true);
+    } finally {
+      save.disabled = false;
+      save.textContent = was;
+    }
+  }, true);
+  box.appendChild(save);
+
+  const del = panelBtn('删掉这一天', '把这一天的文件删掉（页面就不再显示这一天）', async () => {
+    if (!window.confirm(`删掉 ${memoryDay} 这一天的整份记录？`)) return;
+    try {
+      const r = await apiPost('/api/memory', { action: 'deleteDay', id: cur.id, date: memoryDay });
+      memoryData = { ...memoryData, streams: r.streams };
+      memoryDay = '';
+      renderMemoryPanel();
+      toast('删掉了');
+    } catch (err) {
+      toast(err.message, true);
+    }
+  });
+  box.appendChild(del);
+
+  paint();
+  return box;
+}
+
+/** 一条：时刻 / 署名 / 成员 / 正文 / 评语 / 链接 / 图片 */
+function memoryEntryCard(entry, index, onDelete) {
+  const card = panelBox(index === 0 ? '一条' : `一条（第 ${index + 1} 条）`);
+
+  const line = document.createElement('div');
+  line.className = 'wmem__line';
+
+  const time = document.createElement('input');
+  time.className = 'input input--sm';
+  time.placeholder = '20:30';
+  time.value = entry.time ?? '';
+  time.addEventListener('input', () => {
+    entry.time = time.value;
+  });
+  line.appendChild(panelRow('时刻', time));
+
+  const name = document.createElement('input');
+  name.className = 'input input--sm';
+  name.placeholder = '群名片';
+  name.value = entry.name ?? '';
+  name.addEventListener('input', () => {
+    entry.name = name.value;
+  });
+  line.appendChild(panelRow('署名', name));
+
+  const qq = document.createElement('input');
+  qq.className = 'input input--sm';
+  qq.placeholder = 'QQ 号';
+  qq.value = entry.qq ?? '';
+  qq.addEventListener('input', () => {
+    entry.qq = qq.value;
+  });
+  line.appendChild(panelRow('QQ', qq));
+  card.appendChild(line);
+
+  const mem = document.createElement('select');
+  mem.className = 'input';
+  const none = document.createElement('option');
+  none.value = '';
+  none.textContent = '（不指定，按群名片 / QQ 认）';
+  mem.appendChild(none);
+  for (const m of memoryData.members ?? []) {
+    const o = document.createElement('option');
+    o.value = m.id;
+    o.textContent = `${m.name}（${m.id}）`;
+    mem.appendChild(o);
+  }
+  mem.value = entry.memberId ?? '';
+  mem.addEventListener('change', () => {
+    entry.memberId = mem.value;
+  });
+  card.appendChild(panelRow('成员', mem, '指定了就按成员表里的名字和头像显示'));
+
+  const text = document.createElement('textarea');
+  text.className = 'input warea';
+  text.rows = 3;
+  text.value = entry.text ?? '';
+  text.addEventListener('input', () => {
+    entry.text = text.value;
+  });
+  card.appendChild(panelRow('正文', text));
+
+  const comment = document.createElement('textarea');
+  comment.className = 'input warea';
+  comment.rows = 2;
+  comment.value = entry.comment ?? '';
+  comment.addEventListener('input', () => {
+    entry.comment = comment.value;
+  });
+  card.appendChild(panelRow('评语', comment, '正文下面那行小字（斜体），留空就不显示'));
+
+  const link = document.createElement('input');
+  link.className = 'input';
+  link.placeholder = '/notes/xxx/';
+  link.value = entry.link ?? '';
+  link.addEventListener('input', () => {
+    entry.link = link.value;
+  });
+  const linkText = document.createElement('input');
+  linkText.className = 'input input--sm';
+  linkText.placeholder = '打开';
+  linkText.value = entry.linkText ?? '';
+  linkText.addEventListener('input', () => {
+    entry.linkText = linkText.value;
+  });
+  card.appendChild(panelRow('链接', link, '留空 = 没有链接'));
+  card.appendChild(panelRow('链接文字', linkText, '留空 = 正文那行字本身就是链接'));
+
+  const images = document.createElement('textarea');
+  images.className = 'input warea';
+  images.rows = 2;
+  images.placeholder = '/img/uploads/xxx.jpg（一行一张）';
+  images.value = (entry.images ?? []).join('\n');
+  images.addEventListener('input', () => {
+    entry.images = images.value.split('\n').map((s) => s.trim()).filter(Boolean);
+  });
+  card.appendChild(panelRow('图片', images));
+
+  card.appendChild(
+    panelBtn('删掉这一条', '从这一天里去掉', () => {
+      if (onDelete) onDelete();
+    })
+  );
+  return card;
 }
 
 /*

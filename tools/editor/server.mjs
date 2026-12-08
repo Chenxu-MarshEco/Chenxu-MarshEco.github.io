@@ -2564,6 +2564,14 @@ async function handleApi(req, res, url) {
   }
 
   /*
+    记忆流页面（2026-12-08 加）：src/data/memory/<id>/
+      · stream.json        这一页的标题 / 地址 / 时间轴 / 分块地址 / 数据来源
+      · days/<日期>.json   一天一块（编辑器和机器人写同一种，谁写都不会覆盖别人那天）
+    详见下面 handleMemory 的注释。
+  */
+  if (route.startsWith('/api/memory')) return handleMemory(req, res, route);
+
+  /*
     页面模版：列表（?id=xxx 取某一份的完整 blocks）/ 保存 / 删除 / 改名。
       · 保存：{ action:'save', name, nodeId } —— 把那个节点那一页**脱掉内容**存成骨架；
         同名模版就地更新（存两次不该堆出两个「家页模板」）。
@@ -5878,6 +5886,293 @@ function nextEssenceId(used) {
     if (!used.has(id)) return id;
   }
   return `e-${Date.now().toString(36)}`;
+}
+
+/* ------------------------------------------------------------------
+   记忆流页面（2026-12-08）
+
+   一类页面：左边时间轴、中间一条一块、右边成员统计、顶上一根搜索
+   （和冰室精华 / 铃忆圣经同一套架构，站点那边是 components/MemoryStreamPage.astro）。
+
+   数据在 src/data/memory/<id>/：
+     stream.json        这一页：title / route / timelineId / chunkId / source / notesSub / author / dayHeads
+     days/<日期>.json   一天一块：{ date, entries: [{ time, qq, name, memberId, text, comment, link, linkText, images }] }
+
+   两条铁律（和站点那边一致）：
+     ① **一天一个文件**：编辑器和机器人写的是同一种，谁写都不会覆盖别人那天
+        （所以保存只写"这一天"，不整份重写）；
+     ② `source: 'notes'` 的那一页（铃忆的冰室日记）**不在这里存正文** ——
+        它的每一条就是站里的一篇手记，正文去「手记」面板改；这里只让它看
+        "现在会出来哪些块"，以及改 subs / 署名这两个认领条件。
+   ------------------------------------------------------------------ */
+const MEMORY_ROOT = path.join(PROJECT_ROOT, 'src', 'data', 'memory');
+const MEMORY_ID = /^[a-z0-9][a-z0-9-]{0,40}$/;
+const MEMORY_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** 按站点那边的读法把一页的内容读出来（只读，给面板显示用） */
+async function readMemoryStreams() {
+  const out = [];
+  let dirs = [];
+  try {
+    dirs = (await fs.readdir(MEMORY_ROOT, { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name);
+  } catch {
+    return out;
+  }
+  for (const dir of dirs.sort()) {
+    const base = path.join(MEMORY_ROOT, dir);
+    let raw = {};
+    try {
+      raw = JSON.parse(await fs.readFile(path.join(base, 'stream.json'), 'utf8'));
+    } catch {
+      continue; /* 没 stream.json 的目录不是一页 */
+    }
+    const id = String(raw.id || dir).trim();
+    const source = raw.source === 'notes' ? 'notes' : 'days';
+    const cfg = {
+      id,
+      title: String(raw.title || id).trim(),
+      route: String(raw.route || `/${id}/`).trim(),
+      timelineId: String(raw.timelineId || '').trim(),
+      chunkId: String(raw.chunkId || id).trim(),
+      source,
+      notesSub: String(raw.notesSub || '').trim(),
+      author: String(raw.author || '').trim(),
+      dayHeads: raw.dayHeads !== false,
+    };
+    let days = [];
+    if (source === 'days') {
+      let files = [];
+      try {
+        files = (await fs.readdir(path.join(base, 'days'))).filter((f) => f.endsWith('.json'));
+      } catch {
+        /* 还没建 days/ */
+      }
+      for (const f of files.sort()) {
+        try {
+          const day = JSON.parse(await fs.readFile(path.join(base, 'days', f), 'utf8'));
+          const date = MEMORY_DAY.test(f.slice(0, 10)) ? f.slice(0, 10) : String(day?.date || '');
+          if (!MEMORY_DAY.test(date)) continue;
+          days.push({ date, entries: Array.isArray(day?.entries) ? day.entries : [] });
+        } catch {
+          /* 一天写坏了不该把整页弄没 */
+        }
+      }
+      days.sort((a, b) => a.date.localeCompare(b.date));
+    }
+    /* 从手记长出来的那一种：把"会长出哪些块"读出来（只读预览，正文不在这里） */
+    const noteBlocks = source === 'notes' ? await memoryNoteBlocks(cfg.notesSub, cfg.author) : [];
+    out.push({ ...cfg, days, noteBlocks });
+  }
+  return out;
+}
+
+/** source=notes：认领了这个 subs 的手记（标题 / 日期 / 地址 / 拆封前的草稿） */
+async function memoryNoteBlocks(sub, author) {
+  const dir = path.join(PROJECT_ROOT, 'src', 'content', 'notes');
+  let files = [];
+  try {
+    files = (await fs.readdir(dir)).filter((f) => f.endsWith('.md'));
+  } catch {
+    return [];
+  }
+  const out = [];
+  for (const f of files) {
+    let text = '';
+    try {
+      text = await fs.readFile(path.join(dir, f), 'utf8');
+    } catch {
+      continue;
+    }
+    const block = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+    if (!block) continue;
+    const fm = block[1];
+    const val = (key) => {
+      const m = new RegExp(`^${key}:[ \\t]*(.*)$`, 'm').exec(fm);
+      return m ? m[1].trim().replace(/^['"]|['"]$/g, '') : '';
+    };
+    const subs = val('subs').replace(/^\[|\]$/g, '').split(',').map((s) => s.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
+    if (!subs.includes(sub)) continue;
+    out.push({
+      slug: f.replace(/\.md$/, ''),
+      title: val('title'),
+      date: val('date'),
+      cover: val('cover'),
+      draft: val('draft') === 'true',
+      href: `/notes/${f.replace(/\.md$/, '')}/`,
+    });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date) || a.slug.localeCompare(b.slug));
+}
+
+/** 一天里的一条：只挑白名单字段（前端多传的键不会被写进数据） */
+function cleanMemoryEntry(raw) {
+  const str = (v) => String(v ?? '').trim();
+  const images = (Array.isArray(raw?.images) ? raw.images : [])
+    .map(str)
+    .filter((s) => s.startsWith('/') || /^https?:\/\//.test(s));
+  const entry = {
+    time: str(raw?.time),
+    qq: str(raw?.qq),
+    name: str(raw?.name),
+    memberId: str(raw?.memberId),
+    text: str(raw?.text),
+    comment: str(raw?.comment),
+    link: str(raw?.link),
+    linkText: str(raw?.linkText),
+    images,
+  };
+  /* 和站点那边一条规则：正文 / 链接 / 图片 一样都没有的，不写进去（写了页面也不显示） */
+  if (!entry.text && !entry.link && !entry.images.length) return null;
+  return entry;
+}
+
+async function handleMemory(req, res, route) {
+  if (!route.startsWith('/api/memory')) return false;
+
+  if (route === '/api/memory' && req.method === 'GET') {
+    const streams = await readMemoryStreams();
+    const known = await salonTimelineIds();
+    let timelines = [];
+    try {
+      const raw = JSON.parse(await fs.readFile(TIMELINES_FILE, 'utf8'));
+      timelines = (Array.isArray(raw?.timelines) ? raw.timelines : []).map((t) => ({
+        id: String(t?.id || ''),
+        title: String(t?.title || t?.id || ''),
+      }));
+    } catch {
+      timelines = [];
+    }
+    const salon = await readSalon().catch(() => ({ members: [] }));
+    return sendJson(res, 200, {
+      ok: true,
+      timelines,
+      /* 成员表：面板里"署名给谁"那个下拉用它（和精华 / 圣经共一份） */
+      members: (salon.members ?? []).map((m) => ({ id: String(m.id || ''), name: String(m.name || '') })),
+      timelineIds: [...known],
+      streams,
+    });
+  }
+
+  if (route === '/api/memory' && req.method === 'POST') {
+    const payload = await readBody(req);
+    const action = String(payload?.action || '');
+    const id = String(payload?.id || '').trim();
+    if (!MEMORY_ID.test(id)) throw httpError(400, '页面 id 只能是小写字母、数字和短横线（它会变成地址里那一段）');
+
+    const base = path.join(MEMORY_ROOT, id);
+    const cfgFile = path.join(base, 'stream.json');
+    const daysDir = path.join(base, 'days');
+
+    /* 这一页现在的配置（新建时没有） */
+    const readCfg = async () => {
+      try {
+        return JSON.parse(await fs.readFile(cfgFile, 'utf8'));
+      } catch {
+        return null;
+      }
+    };
+
+    /** 标题 / 地址 / 时间轴 这几样写回 stream.json（三个 action 共用） */
+    const writeCfg = async (patch) => {
+      const cur = (await readCfg()) || {};
+      const next = {
+        id,
+        title: String(patch.title ?? cur.title ?? id).trim() || id,
+        route: String(patch.route ?? cur.route ?? `/${id}/`).trim(),
+        timelineId: String(patch.timelineId ?? cur.timelineId ?? '').trim(),
+        chunkId: String(patch.chunkId ?? cur.chunkId ?? id).trim(),
+        source: (patch.source ?? cur.source) === 'notes' ? 'notes' : 'days',
+        notesSub: String(patch.notesSub ?? cur.notesSub ?? '').trim(),
+        author: String(patch.author ?? cur.author ?? '').trim(),
+        dayHeads: (patch.dayHeads ?? cur.dayHeads) !== false,
+      };
+      if (!MEMORY_ID.test(next.chunkId)) throw httpError(400, `分块地址只能用一段：${next.chunkId}`);
+      if (!/^\/[^\s]*\/$/.test(next.route)) throw httpError(400, `页面地址要写成 /xxx/ 这样：${next.route}`);
+      if (next.timelineId && !(await salonTimelineIds()).has(next.timelineId)) {
+        throw httpError(400, `时间轴 ${next.timelineId} 不在 timelines.json 里`);
+      }
+      await fs.mkdir(daysDir, { recursive: true });
+      await fs.writeFile(cfgFile, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
+      return next;
+    };
+
+    let note = { href: '', title: '' };
+    let saved = null;
+
+    if (action === 'createStream') {
+      if (await readCfg()) throw httpError(409, `已经有一页叫 ${id} 了`);
+      saved = await writeCfg({
+        title: String(payload?.title || id).trim() || id,
+        route: String(payload?.route || `/${id}/`),
+        chunkId: String(payload?.chunkId || id),
+        timelineId: String(payload?.timelineId || ''),
+        source: payload?.source === 'notes' ? 'notes' : 'days',
+        notesSub: String(payload?.notesSub || ''),
+        author: String(payload?.author || ''),
+        dayHeads: payload?.dayHeads !== false,
+      });
+      note = { href: saved.route, title: saved.title };
+    } else if (action === 'saveStream') {
+      if (!(await readCfg())) throw httpError(404, `没有 ${id} 这一页`);
+      saved = await writeCfg(payload?.config ?? {});
+      note = { href: saved.route, title: saved.title };
+    } else if (action === 'saveDay') {
+      if (!(await readCfg())) throw httpError(404, `没有 ${id} 这一页`);
+      const date = String(payload?.date || '').trim();
+      if (!MEMORY_DAY.test(date)) throw httpError(400, `日期要写成 2026-12-08 这样：${date}`);
+      const entries = (Array.isArray(payload?.entries) ? payload.entries : [])
+        .map(cleanMemoryEntry)
+        .filter(Boolean);
+      await fs.mkdir(daysDir, { recursive: true });
+      const file = path.join(daysDir, `${date}.json`);
+      try {
+        await fs.copyFile(file, `${file}.bak`);
+      } catch {
+        /* 第一次写这一天，没有旧文件 */
+      }
+      if (!entries.length) {
+        /* 这一天被清空了：文件删掉（页面那边按文件列天，留着空文件等于留一行空白） */
+        await fs.rm(file, { force: true });
+      } else {
+        await fs.writeFile(file, `${JSON.stringify({ date, entries }, null, 2)}\n`, 'utf8');
+      }
+      const cfg = await readCfg();
+      note = { href: String(cfg?.route || `/${id}/`), title: String(cfg?.title || id) };
+      saved = { date, entries };
+    } else if (action === 'deleteDay') {
+      const date = String(payload?.date || '').trim();
+      if (!MEMORY_DAY.test(date)) throw httpError(400, `日期要写成 2026-12-08 这样：${date}`);
+      await fs.rm(path.join(daysDir, `${date}.json`), { force: true });
+      const cfg = await readCfg();
+      note = { href: String(cfg?.route || `/${id}/`), title: String(cfg?.title || id) };
+      saved = { date };
+    } else if (action === 'deleteStream') {
+      if (String(payload?.confirm || '') !== id) throw httpError(400, '删一页要再确认一次（confirm 填这一页的 id）');
+      await fs.rm(base, { recursive: true, force: true });
+      saved = { deleted: id };
+    } else {
+      throw httpError(400, `不认识的 action：${action}`);
+    }
+
+    if (note.href) await noteEdit(note);
+
+    /*
+      保存完顺手构建一次（和精华 / 圣经那几个面板一样）：
+      不构建的话预览和站点都还是旧的，看起来像没保存上。
+      构建失败也不当保存失败 —— 文件已经落盘了，把输出带回去让人看见。
+    */
+    let built = false;
+    let output = '';
+    try {
+      await runBuild();
+      built = true;
+    } catch (err) {
+      output = String(err?.message || err);
+    }
+    return sendJson(res, 200, { ok: true, built, output, saved, streams: await readMemoryStreams() });
+  }
+
+  return false;
 }
 
 /* ------------------------------------------------------------------

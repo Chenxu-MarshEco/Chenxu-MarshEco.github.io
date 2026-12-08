@@ -25,7 +25,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { salonMembers, type SalonMember, type SalonMemberStat } from './salon';
 import { dayOf, paramOf, type Timeline } from './timelines';
-import { variantUrl } from './images';
+import { imageDims, variantUrl, viewUrls } from './images';
 
 export interface MemoryStreamConfig {
   /** 地址里的那一段，也是数据目录名：`dreamlogic` → /dreamlogic/ */
@@ -240,11 +240,12 @@ function readNotes(sub: string, author: string): MemoryEntry[] {
       /* 没有 linkText = 正文那行字自己就是去手记的链接 */
       linkText: '',
       /*
-        封面不搬进来：手记的封面是那张「群聊报告卡」，竖着占一整屏，
-        一天一张堆在流里就没法一条条看了（站长要的是「正文 = 文章链接」）。
-        要看图点进手记，那儿本来就有。
+        封面（站长 2026-12-08：「条目的正文部分加回封面图，可以鼠标移上去放大浏览、
+        和点开大图浏览」）。手记的封面就是那天那张「群聊报告卡」，竖的，
+        所以页面上给的是**缩略图**（见 memoryEntryHtml 的 thumb），
+        移上去浮一张大的、点一下走灯箱看原图 —— 不是把它整张铺在流里。
       */
-      images: [],
+      images: fm.cover ? [fm.cover] : [],
       memberIds: member ? [member.id] : [],
       rawName: member ? member.name : author,
       sender: author,
@@ -402,7 +403,11 @@ const esc = (s: unknown): string =>
     .replace(/"/g, '&quot;');
 
 /** 一条的标记：和精华 / 圣经长得一模一样，多了「跳转链接」和「图片」两样可选项 */
-export function memoryEntryHtml(e: MemoryEntry, params: Map<string, number>): string {
+export function memoryEntryHtml(
+  e: MemoryEntry,
+  params: Map<string, number>,
+  opts: { thumb?: boolean } = {}
+): string {
   const people = e.memberIds.map((id) => BY_ID.get(id)).filter((m): m is SalonMember => !!m);
   const name = people.length ? people.map((p) => p.name).join('、') : e.rawName || e.sender || '（没署名）';
   const param = params.get(e.id);
@@ -443,8 +448,27 @@ export function memoryEntryHtml(e: MemoryEntry, params: Map<string, number>): st
   );
   out.push('</div>');
 
+  /*
+    图片。
+    `thumb` 的那一种（铃忆的冰室日记）给的是**缩略图**：那天那张报告卡是竖的，
+    整张铺进流里一条就占一屏，所以缩到 170px 宽摆在那儿；
+    鼠标移上去由页面脚本浮一张大的（见 MemoryStreamPage 的 peek），点一下走灯箱看原图。
+      · data-peek = 中等大小那一档（浮出来的预览用它，够清又不用下原图）
+      · data-full / data-full-avif = 灯箱要的原图那一档（放大看字就靠它）
+    不是 thumb 的照旧铺开（精华页那种聊天截图）。
+  */
   for (const img of e.images) {
-    out.push(`<p class="salon__pic"><img src="${esc(variantUrl(img, 800))}" alt="" loading="lazy" decoding="async"></p>`);
+    const dims = imageDims(img);
+    const full = viewUrls(img);
+    const attrs =
+      `<img class="salon__cover" src="${esc(variantUrl(img, opts.thumb ? 400 : 800))}"` +
+      ` data-peek="${esc(variantUrl(img, 900))}"` +
+      ` data-full="${esc(full.webp)}"` +
+      (full.avif ? ` data-full-avif="${esc(full.avif)}"` : '') +
+      /* 缩略图那一种的框由样式给死（裁成 4:5），写宽高只会把它拉变形 */
+      (dims && !opts.thumb ? ` width="${dims.w}" height="${dims.h}"` : '') +
+      ` alt="" loading="lazy" decoding="async">`;
+    out.push(`<p class="salon__pic${opts.thumb ? ' salon__pic--thumb' : ''}">${attrs}</p>`);
   }
   /*
     正文那一段。
@@ -479,11 +503,14 @@ function headsOf(entries: MemoryEntry[], i: number, on: boolean): string {
 
 export function memoryRangeHtml(id: string, from: number, to: number, params: Map<string, number>): string {
   const entries = memoryEntries(id);
-  const heads = loadAll().get(id)?.config.dayHeads !== false;
+  const cfg = loadAll().get(id)?.config;
+  const heads = cfg?.dayHeads !== false;
+  /* 从手记长出来的那种：图片是「那天的封面」，给缩略图（见 memoryEntryHtml 里那段说明） */
+  const opts = { thumb: cfg?.source === 'notes' };
   const out: string[] = [];
   for (let i = Math.max(0, from); i < Math.min(entries.length, to); i += 1) {
     out.push(headsOf(entries, i, heads));
-    out.push(memoryEntryHtml(entries[i], params));
+    out.push(memoryEntryHtml(entries[i], params, opts));
   }
   return out.join('');
 }

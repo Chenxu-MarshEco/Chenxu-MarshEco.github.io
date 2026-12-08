@@ -318,9 +318,84 @@ try {
     searched.shown.length === hitNotes.length && hitNotes.every((n) => searched.shown.includes(`n${n.slug}`)),
     `命中 ${searched.shown.length} / 该 ${hitNotes.length}；${searched.hit}`);
 
-  /* 点一块：进那篇手记 */
+  /* 封面：缩略图 / 移上去浮一张大的 / 点一下开灯箱（站长 2026-12-08 要的三样） */
   await cdp.ev(`(() => { const q = document.querySelector('#salon-q'); q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-  await sleep(800);
+  await sleep(900);
+  const cover = await cdp.ev(`(() => {
+    const thumbs = [...document.querySelectorAll('.salon__pic--thumb img')];
+    const last = thumbs[thumbs.length - 1];
+    if (!last) return { count: 0 };
+    const b = last.getBoundingClientRect();
+    return {
+      count: thumbs.length,
+      src: last.getAttribute('src'),
+      peek: last.dataset.peek || '',
+      full: last.dataset.full || '',
+      size: [Math.round(b.width), Math.round(b.height)],
+      ratio: +(b.width / b.height).toFixed(3),
+      cursor: getComputedStyle(last).cursor,
+    };
+  })()`);
+  info(`封面：${JSON.stringify(cover)}`);
+  check('★★ 每一块都带回了那天的封面（缩略图）', cover.count === notes.length, `${cover.count} / ${notes.length}`);
+  check('★ 缩略图是 400 那一档（不是原图直出）', /-400\.webp$/.test(cover.src || ''), String(cover.src));
+  check('★ 缩略图裁成 4:5（长截图不会一条占掉一屏）', Math.abs(cover.ratio - 0.8) < 0.03, `${cover.size?.join('×')} → ${cover.ratio}`);
+  check('★ 图上有「浮出来的大图」和「灯箱原图」两个地址', !!cover.peek && !!cover.full, `${cover.peek} / ${cover.full}`);
+  check('★ 鼠标移上去是放大镜光标', cover.cursor === 'zoom-in', cover.cursor);
+
+  /* 移上去：浮一张大的 */
+  await cdp.ev(`(() => {
+    const thumbs = [...document.querySelectorAll('.salon__pic--thumb img')];
+    thumbs[thumbs.length - 1]?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  })()`);
+  await sleep(500);
+  const spot = await cdp.ev(`(() => {
+    const thumbs = [...document.querySelectorAll('.salon__pic--thumb img')];
+    const t = thumbs[thumbs.length - 1];
+    const b = t.getBoundingClientRect();
+    return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) };
+  })()`);
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: spot.x, y: spot.y, buttons: 0 });
+  await sleep(900);
+  const peek = await cdp.ev(`(() => {
+    const p = document.querySelector('.salon__peek');
+    if (!p) return null;
+    const im = p.querySelector('img');
+    const b = p.getBoundingClientRect();
+    return { open: p.dataset.open, w: Math.round(b.width), h: Math.round(b.height), src: im?.getAttribute('src') || '', natural: im?.naturalWidth || 0 };
+  })()`);
+  info(`移上去：${JSON.stringify(peek)}`);
+  check('★★ 鼠标移上去浮出一张大的（比缩略图大得多）', !!peek && peek.open === '1' && peek.w > 400, JSON.stringify(peek));
+  check('★ 浮出来的是那一档中图（不是 400 缩略图、也不是原图）',
+    !!peek && /-(?:800|900|1080|1200|1233|1404|1536|1600)\.webp$/.test(peek.src) && peek.src !== cover.src,
+    String(peek?.src));
+
+  /* 点一下：灯箱（全站那个放大镜）打开同一张 */
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: spot.x, y: spot.y, button: 'left', clickCount: 1, buttons: 1 });
+  await sleep(80);
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: spot.x, y: spot.y, button: 'left', clickCount: 1, buttons: 0 });
+  await sleep(1600);
+  const zoom = await cdp.ev(`(() => {
+    const b = document.querySelector('[data-izoom]');
+    if (!b) return null;
+    const im = b.querySelector('[data-izoom-img]');
+    return { hidden: b.hidden, display: getComputedStyle(b).display, src: im?.getAttribute('src') || '', natural: im?.naturalWidth || 0, peekOpen: document.querySelector('.salon__peek')?.dataset.open ?? '' };
+  })()`);
+  info(`灯箱：${JSON.stringify(zoom)}`);
+  check('★★ 点一下开的是全站那个灯箱（原图那一档）',
+    !!zoom && zoom.hidden === false && zoom.src === cover.full, JSON.stringify(zoom));
+  check('★ 开灯箱时浮出来的那张自己收掉（不叠在灯箱上）', !!zoom && zoom.peekOpen !== '1', String(zoom?.peekOpen));
+
+  /* 关灯箱（先把鼠标挪开，免得「还停在那张缩略图上」这件事被当成残留）→ Esc */
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 900, y: 80, buttons: 0 });
+  await sleep(300);
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await sleep(600);
+  const closed = await cdp.ev(`(() => { const b = document.querySelector('[data-izoom]'); return { hidden: b?.hidden, peek: document.querySelector('.salon__peek')?.dataset.open ?? '' }; })()`);
+  check('★ Esc 关掉灯箱，画面回到原样（浮图也收了）', closed.hidden === true && closed.peek !== '1', JSON.stringify(closed));
+
+  /* 点一块：进那篇手记 */
   const target = `n${notes[notes.length - 1].slug}`;
   const box = await cdp.ev(`(() => {
     const el = document.getElementById(${JSON.stringify(target)});
