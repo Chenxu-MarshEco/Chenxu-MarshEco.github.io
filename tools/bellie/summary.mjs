@@ -199,10 +199,28 @@ export function readSummaryDays(opts = {}) {
       continue;
     }
 
+    /*
+     * 「隐私和谐」的痕迹（2026-12-08 加）：
+     * 2026-12-07 那份群总结把 5 条金句删成 2 条、署名全换成「群友（匿名）」，
+     * 站上那一天等于没有圣经，而且**不报错**、安安静静就少了几条 —— 最难查。
+     * 所以这里见到就往 problems 里记一笔（构建日志 / from-summary 都会打出来）。
+     * 规矩写在仓库根目录的「铃忆投递指引.md」：原话不许匿名、不许删减。
+     */
+    const redactions = Array.isArray(json?.privacy?.redactions) ? json.privacy.redactions : [];
+    if (redactions.length) {
+      problems.push(
+        `${file}：这份自己做了「隐私和谐」（redactions 有 ${redactions.length} 条）—— 圣经会缺条或署名成匿名，见「铃忆投递指引.md」`
+      );
+    }
+
     const quotes = quotesOf(json);
     if (quotes.length === 0) {
       problems.push(`${file}：里面没有 golden_quotes（${date} 这份没有群圣经）`);
       continue;
+    }
+
+    if (quotes.some((q) => /群友（匿名）|匿名/.test(str(q?.sender)))) {
+      problems.push(`${file}：金句的 sender 是匿名的（群上认不出人），站点只能原样显示「群友（匿名）」`);
     }
 
     const entries = [];
