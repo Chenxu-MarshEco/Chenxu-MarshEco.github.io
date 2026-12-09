@@ -221,8 +221,22 @@ function readDays(): DayFile[] {
   return out.sort((a, b) => String(b.date).localeCompare(String(a.date)));
 }
 
+/*
+ * 圣经条目是**拿 fs 直接读盘**的（天文件 + 群总结），不在 Vite 的模块图里。
+ * 2026-12-09 之前这里是 module 级常量 —— 构建时没问题（一页只算一次），
+ * 但编辑器点「看效果」走的是 `astro dev`：模块实例一直活着，
+ * 编辑器往 `src/data/bellie/days/` 写了一天，页面却再也读不到新的，
+ * 跟记忆流那边是同一个毛病（站长报的「存完刷新看不见」）。
+ * 所以改成函数 + dev 下 800ms 的短缓存：一次渲染共用一份，下一次刷新就读新的。
+ */
+let cache: BibleEntry[] | null = null;
+let cacheAt = 0;
+const DEV = import.meta.env.DEV;
+const DEV_CACHE_MS = 800;
+
 /** 全部圣经条目，**按日期倒序、同一天按时间倒序**（和精华页一样新的在前） */
-export const bellieEntries: BibleEntry[] = (() => {
+export function bellieEntries(): BibleEntry[] {
+  if (cache && (!DEV || Date.now() - cacheAt < DEV_CACHE_MS)) return cache;
   const out: BibleEntry[] = [];
   for (const day of readDays()) {
     const date = str(day.date);
@@ -279,8 +293,10 @@ export const bellieEntries: BibleEntry[] = (() => {
       console.log(`  · 留 ${d.kept.date}（${d.kept.id}），删 ${d.dropped.date}（${d.dropped.id}）：${str(d.kept.text).slice(0, 24)}…`);
     }
   }
+  cache = kept;
+  cacheAt = Date.now();
   return kept;
-})();
+}
 
 export const bellieTitle: string = str((config as { title?: string }).title) || '铃忆的冰室圣经';
 export const bellieUpdated: string = str((config as { updated?: string }).updated);
@@ -289,14 +305,14 @@ export const bellieTimelineId: string = str((config as { timelineId?: string }).
 export const bellieNote: string = str((config as { note?: string }).note);
 
 /** 有名字的那些成员（成员栏按这个排） */
-export const bellieMemberStats = (() => {
+export function bellieMemberStats(): { member: SalonMember; count: number }[] {
   const count = new Map<string, number>();
-  for (const e of bellieEntries) for (const id of e.memberIds) count.set(id, (count.get(id) ?? 0) + 1);
+  for (const e of bellieEntries()) for (const id of e.memberIds) count.set(id, (count.get(id) ?? 0) + 1);
   return salonMembers
     .filter((m) => count.has(m.id))
     .map((m) => ({ member: m, count: count.get(m.id) ?? 0 }))
     .sort((a, b) => b.count - a.count);
-})();
+}
 
 /**
  * 某条在时间轴上的位置（0~1），页面里写成 `data-tl-param`。
@@ -309,20 +325,6 @@ export const bellieMemberStats = (() => {
  */
 export function bellieParams(tl: Timeline): Map<string, number> {
   const out = new Map<string, number>();
-  for (const e of bellieEntries) out.set(e.id, paramOf(tl, dayOf(e.date)));
+  for (const e of bellieEntries()) out.set(e.id, paramOf(tl, dayOf(e.date)));
   return out;
 }
-
-/* ------------------------------------------------------------------
-   给 bellie.astro 用的**同名单**（那一页是 salon.astro 的拷贝）
-   ------------------------------------------------------------------
-   页面里通篇写的是 salonEssences / salonTitle / essenceParams / salonMemberStats …
-   换数据源只要换 import 路径，所以这里按精华那边同样的名字再导出一次。
-   别在别处用这些名字，它们只是"让拷贝过来的页面不用改"。
-   ------------------------------------------------------------------ */
-export const salonEssences = bellieEntries;
-export const salonTitle = bellieTitle;
-export const salonUpdated = bellieUpdated;
-export const salonTimelineId = bellieTimelineId;
-export const salonMemberStats = bellieMemberStats;
-export const essenceParams = bellieParams;

@@ -9,6 +9,7 @@ import ImageZoom from '../components/ImageZoom.astro';
 import SlowHint from '../components/SlowHint.astro';
 import Timeline from '../components/Timeline.astro';
 import MusicPlayer from '../components/MusicPlayer.astro';
+import SunsetSky from '../components/SunsetSky.astro';
 import site from '../site.config';
 import { absoluteUrl, withBase } from '../utils/url';
 import { preloadFor } from '../utils/images';
@@ -61,6 +62,12 @@ interface Props {
    * 否则浏览器当成两个资源各下一份。首页的城市剪影就是这么做的。
    */
   preloadHref?: string;
+  /**
+   * 「蒸汽波日落」背景层（2026-12-09）。不传就按 bodyClass 自己判（见下面那段）：
+   *   is-home / is-crt → 不加；is-board / is-salon / is-iceberg / is-cistern → ink；
+   *   其余默认亮色页 → paper。传 false 关掉，传 'ink' / 'paper' 强制某一组。
+   */
+  sunset?: 'ink' | 'paper' | false;
 }
 
 const {
@@ -80,7 +87,28 @@ const {
   preloadImage,
   preloadImageSizes = '100vw',
   preloadHref,
+  /*
+   * 「蒸汽波日落」背景层（2026-12-09）。不传就按 bodyClass 自己判：
+   *   is-home / is-crt  —— 这两类本来就有自己的背景（首页的城市剪影、文章页的老电视），不加
+   *   is-board / is-salon / is-iceberg / is-cistern —— 深色页，加 ink 那组
+   *   其余（关于 / 归档 / 友链 / 标签 / 搜索 / 404 …）—— 默认亮色页，加 paper 那组
+   * 想关掉或换一组，直接传 sunset={false} / sunset="paper"。
+   */
+  sunset,
 } = Astro.props;
+
+/** 这一页要不要蒸汽波日落底、要哪一组 */
+const sunsetTone: 'ink' | 'paper' | null = (() => {
+  if (sunset === false) return null;
+  if (sunset === 'ink' || sunset === 'paper') return sunset;
+  if (/\b(is-home|is-crt)\b/.test(bodyClass)) return null;
+  if (/\b(is-board|is-salon|is-iceberg|is-cistern)\b/.test(bodyClass)) return 'ink';
+  return 'paper';
+})();
+
+/** 带上一层色调标记，给 sunset.css 里那些"页面自己设了底色"的规则让路 */
+const sunsetClass = sunsetTone ? `has-sunset has-sunset--${sunsetTone}` : '';
+const htmlClass = [bodyClass, sunsetClass].filter(Boolean).join(' ');
 
 /** 首屏大图的 preload（图片管线里查得到才发） */
 const preload = preloadImage ? preloadFor(preloadImage, preloadImageSizes) : null;
@@ -188,8 +216,10 @@ const currentPath = withoutBase.length > 1 ? withoutBase.replace(/\/+$/, '') : '
     <MusicPlayer current={currentPath} />
   </head>
 
-  <body class={bodyClass}>
+  <body class={htmlClass}>
     <a class="skip-link" href="#main">跳到正文</a>
+    {/* 蒸汽波日落：整层 fixed、z-index:-1，正文照常压在上面 */}
+    {sunsetTone && <SunsetSky tone={sunsetTone} />}
     {/* 排版微调：把这一页各元素的偏移/缩放变量输出成规则，
         配合 global.css 里的 [data-edit] 生效。 */}
     {layoutCss && <style is:inline set:html={layoutCss} />}

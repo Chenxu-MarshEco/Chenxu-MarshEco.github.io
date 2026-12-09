@@ -78,7 +78,8 @@ const pickHref = pick ? `${href}#${pick.id}` : '';
 const pickLabel = pick ? `跳到冰室精华里的这一条：${pickName} ${pick.date}` : '';
 
 /* ---------------- 右栏：每日圣经（和左边那条每日精华一个模子） ---------------- */
-const biblePick = bellieEntries[dailyIndex(builtOn, bellieEntries.length)] ?? null;
+const bibles = bellieEntries();
+const biblePick = bibles[dailyIndex(builtOn, bibles.length)] ?? null;
 const bibleAs = biblePick
   ? ({
       id: biblePick.id,

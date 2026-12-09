@@ -17,12 +17,12 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Timeline from '../components/Timeline.astro';
 import {
-  salonEssences,
-  salonTitle,
-  salonTimelineId,
-  salonUpdated,
-  essenceParams,
-  salonMemberStats,
+  bellieEntries as salonEssences,
+  bellieTitle as salonTitle,
+  bellieTimelineId as salonTimelineId,
+  bellieUpdated as salonUpdated,
+  bellieParams as essenceParams,
+  bellieMemberStats as salonMemberStats,
 } from '../utils/bellie';
 import { bellieChunkCount as salonChunkCount, bellieIndexJson as salonIndexJson, bellieLastChunk as salonLastChunk, chunkHtml } from '../utils/bellie-html';
 import { getTimeline } from '../utils/timelines';
@@ -37,9 +37,10 @@ const tl = salonTimelineId ? getTimeline(salonTimelineId) : undefined;
 /* 没选时间轴时左栏那句话（归「文案」面板：site-copy.json 的 salon.empty；留空 = 整块不显示） */
 const salonEmpty = text(copy.salon?.empty);
 const params = tl ? essenceParams(tl) : new Map<string, number>();
-const total = salonEssences.length;
+const essences = salonEssences();
+const total = essences.length;
 /** 时间轴默认停在最早那一天（一进页面看到的就是开头） */
-const firstParam = total && tl ? (params.get(salonEssences[0].id) ?? 0) : 0;
+const firstParam = total && tl ? (params.get(essences[0].id) ?? 0) : 0;
 
 /* 分块：首屏只渲最新那一簇，其余由脚本按需取 */
 const chunkTotal = salonChunkCount();
@@ -47,7 +48,7 @@ const lastChunk = salonLastChunk();
 /** 嵌进页面的索引表：[id, 轴上的位置, 簇号]，见 utils/salon-html.ts 的 salonIndexJson */
 const indexJson = salonIndexJson(params);
 /** 成员卡片（有精华的那些人，顺序照成员表） */
-const members = salonMemberStats;
+const members = salonMemberStats();
 ---
 
 <BaseLayout

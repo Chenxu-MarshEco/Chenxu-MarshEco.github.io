@@ -1,0 +1,34 @@
+---
+/*
+  SunsetSky —— 「蒸汽波日落」背景层（2026-12-09）
+
+  只画背景，一个字节的正文都不碰：整层 `position: fixed; z-index: -1`，
+  正文照常压在上面。站长要的是「文章页那种蒸汽波动效，配色换成日落黄＋花娅粉」，
+  然后铺到所有原本是纯色底的页面（版块树 / 花娅陌域 / 精华 / 圣经 / 记忆流 / 冰山 /
+  关于 / 归档 / 友链 / 标签 / 搜索 / 404 …）。
+
+  两组色调：
+    ink    —— 深色页（底色本来是 #1e0730 那一套，字是浅色的）
+    paper  —— 默认亮色页（字是深棕的，整组提亮成奶油黄 → 花娅粉）
+
+  样式全在 src/styles/sunset.css，改配色只改那一份的变量。
+*/
+import '../styles/sunset.css';
+
+interface Props {
+  /** 深色页 ink / 亮色页 paper */
+  tone?: 'ink' | 'paper';
+}
+
+const { tone = 'ink' } = Astro.props;
+---
+
+<div class="sunset" data-tone={tone} aria-hidden="true">
+  <div class="sunset__sky"></div>
+  <div class="sunset__haze"></div>
+  <div class="sunset__sun"></div>
+  <div class="sunset__floor"><div class="sunset__grid"></div></div>
+  <div class="sunset__horizon"></div>
+  <div class="sunset__veil"></div>
+  <div class="sunset__scan"></div>
+</div>

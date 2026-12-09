@@ -1,0 +1,264 @@
+/* ============================================================================
+ *  sunset.css —— 「蒸汽波日落」背景层（2026-12-09）
+ * ----------------------------------------------------------------------------
+ *  站长原话：
+ *    「请参考铃忆日记这类文章的背景（之前做好的）把它改为蒸汽波日落风格配色
+ *      日落黄＋花娅粉（花娅粉可以参考花娅陌域的封面图的天空的粉色）
+ *      改配色以后实装到所有那些一开始使用默认风格背景的页面里」
+ *
+ *  和 crt.css 的关系：那套是文章 / 手记详情页的「老式电视机」皮肤（深紫底 +
+ *  落日 + 栅格 + 扫描线 / 雪花 / 撕裂），正文压在一块不透明的 .crt-screen 里。
+ *  这里借的是**同一个骨架**（天空 → 色雾 → 落日 → 透视栅格 → 地平线 → 扫描线），
+ *  但不带雪花 / 撕裂 / 闪烁那三样 —— 这些页面没有正文面板挡着，
+ *  雪花糊在字上就是"看不清"。配色换成两组：
+ *
+ *    data-tone="ink"    深色页（版块树 / 花娅陌域 / 精华 / 圣经 / 记忆流 / 冰山 / 推流）
+ *                       天空从深紫压到地平线那一带，落地处一条日落黄的亮带
+ *    data-tone="paper"  默认亮色页（关于 / 归档 / 友链 / 标签 / 搜索 / 404 …）
+ *                       同一套东西整组提亮成奶油黄 → 花娅粉，深棕字照样好读
+ *
+ *  花娅粉的来处：`/img/uploads/20260915-1927-b6a4-2025-02-11_17.42.28.jpg`
+ *  （花娅陌域封面）里天空的粉色，取样在 #b088a3 ~ #cea9be 一带；这里取它提亮、
+ *  提饱和之后的 #f0a6c8 当发光色，暗面用 #8e2350。
+ *
+ *  层级：整层 `position: fixed; z-index: -1`，和 .crt 一模一样 ——
+ *  html 没有自己的背景时，body 的背景会传播到画布（画在最底下），
+ *  所以负 z-index 的这一层压在它上面、又在正文下面。
+ *  动效一律被文件末尾那条 prefers-reduced-motion 收掉。
+ * ========================================================================= */
+
+.sunset {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  /* 扫描线的一个条纹周期（和 crt.css 同一个贴图、同一条用法） */
+  --scan-period: 16px;
+  --scan-speed: 8s;
+}
+.sunset > * {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+/* ---------------------------------------------------------------------------
+ *  1. 深色页：日落黄只留在地平线那一条带上，其余压暗（字是浅色的）
+ * ------------------------------------------------------------------------ */
+/*
+ *  深色页为什么这么压：
+ *    这些页面的字是**浅色**的（米白 / 粉白），底色一旦亮到黄，白字就掉到 2:1 上下 ——
+ *    站长的验收脚本（tools/checks/board-contrast-check.mjs）量得到。
+ *    所以「日落黄」只活在三处：落日圆盘本身、地平线那条细线、视口最底边那一道边光；
+ *    天空主体压成深紫 → 酒红 → 花娅粉的过渡，白字压在上面仍然 ≥ 4.5:1。
+ */
+.sunset[data-tone='ink'] {
+  --sw-sky: linear-gradient(
+    180deg,
+    #170620 0%,
+    #240a26 22%,
+    #340d33 40%,
+    #47103b 56%,
+    #5d1544 70%,
+    #7a1d4a 80%,
+    #96304d 88%,
+    #7e2a45 94%,
+    #2c0d20 100%
+  );
+  --sw-veil: rgba(10, 2, 10, 0.2);
+  --sw-sun: linear-gradient(180deg, #fff4c4 0%, #ffd447 42%, #f0a6c8 100%);
+  --sw-sun-glow: rgba(255, 170, 120, 0.3);
+  --sw-sun-opacity: 0.66;
+  --sw-sun-size: min(30vw, 380px);
+  --sw-grid-x: rgba(255, 208, 107, 0.3);
+  --sw-grid-y: rgba(240, 166, 200, 0.3);
+  --sw-grid-opacity: 0.42;
+  --sw-horizon: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 208, 107, 0.42) 26%,
+    rgba(240, 166, 200, 0.5) 62%,
+    transparent 100%
+  );
+  --sw-horizon-glow: 0 0 26px 7px rgba(240, 166, 200, 0.16), 0 0 60px 14px rgba(255, 180, 71, 0.08);
+  --sw-haze: radial-gradient(40% 26% at 16% 86%, rgba(255, 120, 185, 0.4), transparent 74%),
+    radial-gradient(38% 24% at 82% 82%, rgba(255, 170, 90, 0.26), transparent 76%),
+    radial-gradient(30% 18% at 50% 99%, rgba(255, 208, 107, 0.18), transparent 72%);
+  --sw-haze-opacity: 0.6;
+  --sw-scan-opacity: 0.1;
+  --sw-horizon-y: 78%;
+}
+
+/* ---------------------------------------------------------------------------
+ *  2. 默认亮色页：同一套东西提亮成奶油黄 → 花娅粉（深棕字照样好读）
+ * ------------------------------------------------------------------------ */
+.sunset[data-tone='paper'] {
+  --sw-sky: linear-gradient(
+    180deg,
+    #fffaf3 0%,
+    #fff4e6 30%,
+    #ffeede 52%,
+    #ffe6e6 70%,
+    #ffdfee 84%,
+    #fbe4f1 100%
+  );
+  --sw-veil: rgba(255, 252, 247, 0.14);
+  --sw-sun: linear-gradient(180deg, #fff8d4 0%, #ffe08a 48%, #ffc2da 100%);
+  --sw-sun-glow: rgba(255, 196, 214, 0.36);
+  --sw-sun-opacity: 0.26;
+  --sw-sun-size: min(20vw, 240px);
+  /* 亮色页不要横缝：奶油底上打横条像气球，只要一团圆光 */
+  --sw-sun-slits: none;
+  --sw-grid-x: rgba(214, 140, 178, 0.22);
+  --sw-grid-y: rgba(226, 170, 110, 0.2);
+  --sw-grid-opacity: 0.24;
+  --sw-horizon: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 212, 140, 0.34) 30%,
+    rgba(240, 166, 200, 0.34) 64%,
+    transparent 100%
+  );
+  --sw-horizon-glow: 0 0 20px 6px rgba(255, 190, 210, 0.22);
+  --sw-haze: radial-gradient(36% 28% at 20% 76%, rgba(255, 210, 150, 0.34), transparent 72%),
+    radial-gradient(34% 26% at 76% 68%, rgba(255, 180, 210, 0.32), transparent 74%);
+  --sw-haze-opacity: 0.52;
+  --sw-scan-opacity: 0.06;
+  --sw-horizon-y: 84%;
+}
+
+/* ---------------------------------------------------------------------------
+ *  3. 各层
+ * ------------------------------------------------------------------------ */
+
+/* 天空：竖向渐变，慢速上下漂一点 */
+.sunset__sky {
+  inset: -4%;
+  background: var(--sw-sky);
+  animation: sunset-sky-drift 68s ease-in-out infinite alternate;
+}
+
+/* 色雾：三团模糊色斑慢慢挪 —— 「蒸汽波那种糊」主要靠它 */
+.sunset__haze {
+  inset: -14%;
+  background: var(--sw-haze);
+  filter: blur(52px);
+  opacity: var(--sw-haze-opacity);
+  animation: sunset-haze 46s ease-in-out infinite alternate;
+}
+
+/* 落日：带横缝的圆盘。压在右下角、被视口切掉一块 —— 别横在正文那一条上 */
+.sunset__sun {
+  inset: auto -6vw -10vh auto;
+  width: var(--sw-sun-size);
+  height: var(--sw-sun-size);
+  border-radius: 50%;
+  opacity: var(--sw-sun-opacity);
+  filter: blur(2.5px);
+  background: var(--sw-sun-slits, repeating-linear-gradient(0deg, transparent 0 9px, rgba(20, 7, 17, 0.7) 9px 14px)),
+    var(--sw-sun);
+  box-shadow: 0 0 110px 30px var(--sw-sun-glow);
+  animation: sunset-sun 21s ease-in-out infinite;
+}
+
+/* 透视栅格：躺在地上的网格，朝观察者滚过来（几何照抄 crt.css，别乱改灭点） */
+.sunset__floor {
+  inset: 0;
+  perspective: 320px;
+  perspective-origin: 50% 58%;
+}
+.sunset__grid {
+  position: absolute;
+  left: -60%;
+  right: -60%;
+  bottom: -14vh;
+  height: 134vh;
+  transform: rotateX(74deg);
+  transform-origin: 50% 100%;
+  filter: blur(1.5px);
+  opacity: var(--sw-grid-opacity);
+  background-image: repeating-linear-gradient(90deg, var(--sw-grid-x) 0 1px, transparent 1px 84px),
+    repeating-linear-gradient(0deg, var(--sw-grid-y) 0 1px, transparent 1px 62px);
+  background-size: 84px 62px;
+  animation: sunset-grid 15s linear infinite;
+}
+
+/* 地平线：一条发亮的细线 + 上下辉光，y 与上面的灭点对齐（亮色页压得更低，别横穿正文） */
+.sunset__horizon {
+  inset: var(--sw-horizon-y, 72%) 0 auto 0;
+  height: 2px;
+  background: var(--sw-horizon);
+  box-shadow: var(--sw-horizon-glow);
+  opacity: 0.7;
+}
+
+/* 压一层很淡的纱：地平线那一带再亮也不至于把字吃掉 */
+.sunset__veil {
+  background: var(--sw-veil);
+}
+
+/* 扫描线：和首页 / 冰山页同一张 8×32 内联 PNG，往下滚一个周期 */
+.sunset__scan {
+  inset: 0 0 calc(-1 * var(--scan-period)) 0;
+  background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAgCAYAAAAv8DnQAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAuSURBVDhP7cjBCQAwDMNAj9X9J0ufCgiygAX3UX7voJN0kk7SSTpJJ+mk1toqGXoODgG0rk4hAAAAAElFTkSuQmCC');
+  background-repeat: repeat;
+  background-size: 8px var(--scan-period);
+  image-rendering: pixelated;
+  opacity: var(--sw-scan-opacity);
+  animation: sunset-scan var(--scan-speed) linear infinite;
+  will-change: background-position;
+}
+
+@keyframes sunset-sky-drift {
+  from {
+    transform: translate3d(0, -1.1%, 0);
+  }
+  to {
+    transform: translate3d(0, 1.4%, 0);
+  }
+}
+@keyframes sunset-haze {
+  from {
+    transform: translate3d(-1.6%, 0.6%, 0) scale(1.02);
+  }
+  to {
+    transform: translate3d(2.1%, -1.1%, 0) scale(1.07);
+  }
+}
+@keyframes sunset-sun {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0.9vw, -1.6vh, 0);
+  }
+}
+@keyframes sunset-grid {
+  from {
+    background-position-y: 0;
+  }
+  to {
+    background-position-y: 62px;
+  }
+}
+@keyframes sunset-scan {
+  from {
+    background-position-y: 0;
+  }
+  to {
+    background-position-y: var(--scan-period);
+  }
+}
+
+/* 动效开关：这里有无限循环动画，只压时长会变成每帧闪，要显式 none */
+@media (prefers-reduced-motion: reduce) {
+  .sunset__sky,
+  .sunset__haze,
+  .sunset__sun,
+  .sunset__grid,
+  .sunset__scan {
+    animation: none;
+  }
+}

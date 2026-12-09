@@ -18,7 +18,7 @@ import { variantUrl } from '../utils/images';
 export const prerender = true;
 
 export const GET: APIRoute = async () => {
-  const entries = bellieEntries.map((e) => {
+  const entries = bellieEntries().map((e) => {
     /* 借用精华那套"成员们"的形状，页面脚本两边共用一份渲染逻辑 */
     const as = {
       id: e.id,

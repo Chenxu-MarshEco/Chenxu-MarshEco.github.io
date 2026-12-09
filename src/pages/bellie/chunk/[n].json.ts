@@ -15,7 +15,7 @@
  *   html            这一簇的完整标记（含跨簇的那两个年代 / 日期头，见 utils/salon-html.ts）
  */
 import type { APIRoute } from 'astro';
-import { essenceParams, salonTimelineId } from '../../../utils/bellie';
+import { bellieParams as essenceParams, bellieTimelineId as salonTimelineId } from '../../../utils/bellie';
 import { chunkHtml, chunkRange, bellieChunkCount as salonChunkCount } from '../../../utils/bellie-html';
 import { getTimeline } from '../../../utils/timelines';
 

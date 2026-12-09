@@ -249,7 +249,7 @@ export async function cisternIndex(): Promise<CisternIndex> {
     `rawName`，头像回成员表里取 —— 两边认出来的人必须是同一个，否则名片和头像会对不上。
   */
   const memberById = new Map(salonMembers.map((m) => [m.id, m]));
-  for (const b of bellieEntries) {
+  for (const b of bellieEntries()) {
     const hit = bucket(b.date);
     if (!hit) continue;
     const who = b.memberIds.length ? memberById.get(b.memberIds[0]) : undefined;

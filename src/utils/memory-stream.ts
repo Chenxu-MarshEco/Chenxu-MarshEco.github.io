@@ -164,8 +164,21 @@ const ROOT = path.join(process.cwd(), 'src', 'data', 'memory');
 const CHUNK = 20;
 /** 开发模式下连草稿一起收（和 utils/content.ts 一个规矩），正式构建不要草稿 */
 const SHOW_DRAFTS = import.meta.env.DEV;
+const DEV = import.meta.env.DEV;
 
 let cache: Map<string, Loaded> | null = null;
+let cacheAt = 0;
+/*
+ * 开发模式（编辑器里点「看效果」= `astro dev`）下，这套数据是拿 fs 直接读的，
+ * **不在 Vite 的模块图里**：编辑器把新的一天写进 src/data/memory/<id>/days/ 之后，
+ * dev 服务器一点都不知道，页面会一直用第一次读的那一份 —— 站长 2026-12-09 报的
+ * 「录了新条目，本地预览怎么刷都看不见，非推流不可」就是这个。
+ *
+ * 所以 dev 下缓存只活 800ms：一次渲染里那几十次调用共用一份，下一次刷新就读到新的。
+ * 正式构建（`astro build`）照旧——一页只读一次，构建完数据不会再变。
+ */
+const DEV_CACHE_MS = 800;
+const cacheFresh = (): boolean => cache !== null && (!DEV || Date.now() - cacheAt < DEV_CACHE_MS);
 
 function readDays(dir: string, streamId: string): MemoryEntry[] {
   const out: MemoryEntry[] = [];
@@ -307,8 +320,9 @@ function readNoteFrontmatter(file: string): NoteFront | null {
 }
 
 function loadAll(): Map<string, Loaded> {
-  if (cache) return cache;
+  if (cacheFresh()) return cache as Map<string, Loaded>;
   cache = new Map();
+  cacheAt = Date.now();
   let dirs: string[] = [];
   try {
     dirs = fs.readdirSync(ROOT).filter((d) => {

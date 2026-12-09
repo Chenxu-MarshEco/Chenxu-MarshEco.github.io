@@ -21,11 +21,11 @@ import { variantUrl } from './images';
 /** 一簇多少条。圣经一天 5 条，20 条 = 4 天，和精华那边一个量级 */
 export const BELLIE_CHUNK = 20;
 
-export const bellieChunkCount = (): number => Math.max(1, Math.ceil(bellieEntries.length / BELLIE_CHUNK));
+export const bellieChunkCount = (): number => Math.max(1, Math.ceil(bellieEntries().length / BELLIE_CHUNK));
 
 export function chunkRange(n: number): { from: number; to: number } {
-  const from = Math.max(0, Math.min(bellieEntries.length, n * BELLIE_CHUNK));
-  const to = Math.max(from, Math.min(bellieEntries.length, from + BELLIE_CHUNK));
+  const from = Math.max(0, Math.min(bellieEntries().length, n * BELLIE_CHUNK));
+  const to = Math.max(from, Math.min(bellieEntries().length, from + BELLIE_CHUNK));
   return { from, to };
 }
 
@@ -110,17 +110,19 @@ export function entryHtml(e: BibleEntry, params: Map<string, number>): string {
 
 /** 日期头（换了一天就插一个；判断用的是**全局前一条**，跨簇才不漏不重） */
 function headsOf(i: number): string {
-  const e = bellieEntries[i];
-  const prev = i > 0 ? bellieEntries[i - 1] : undefined;
+  const all = bellieEntries();
+  const e = all[i];
+  const prev = i > 0 ? all[i - 1] : undefined;
   if (prev && prev.date === e.date) return '';
   return `<h3 class="salon__date">${esc(e.date)}</h3>`;
 }
 
 export function rangeHtml(from: number, to: number, params: Map<string, number>): string {
   const out: string[] = [];
-  for (let i = Math.max(0, from); i < Math.min(bellieEntries.length, to); i += 1) {
+  const all = bellieEntries();
+  for (let i = Math.max(0, from); i < Math.min(all.length, to); i += 1) {
     out.push(headsOf(i));
-    out.push(entryHtml(bellieEntries[i], params));
+    out.push(entryHtml(all[i], params));
   }
   return out.join('');
 }
@@ -132,5 +134,5 @@ export function chunkHtml(n: number, params: Map<string, number>): string {
 
 /** 嵌进页面的索引表：每条一行 `[id, 时间轴位置, 簇号]`（点轴刻度跳转要在全表里找最近的） */
 export function bellieIndexJson(params: Map<string, number>): string {
-  return JSON.stringify(bellieEntries.map((e, i) => [e.id, params.get(e.id) ?? 0, chunkOfIndex(i)]));
+  return JSON.stringify(bellieEntries().map((e, i) => [e.id, params.get(e.id) ?? 0, chunkOfIndex(i)]));
 }
