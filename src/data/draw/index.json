@@ -9,6 +9,22 @@
   ],
   "days": [
     {
+      "day": "2026-12-08",
+      "count": 7,
+      "painters": 1,
+      "users": [
+        "eAe"
+      ],
+      "people": [
+        {
+          "uk": "c96a8f4c",
+          "nick": "eAe",
+          "avatar": "",
+          "count": 7
+        }
+      ]
+    },
+    {
       "day": "2026-11-17",
       "count": 282,
       "painters": 1,
