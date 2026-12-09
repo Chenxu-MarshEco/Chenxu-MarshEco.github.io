@@ -1192,8 +1192,30 @@ try {
   check('⑫★ 铃忆圣经也在这一份清单里改（有日期、有行）',
     /共 \d+ 条/.test(memPanel.belCount) && memPanel.belRows > 0 && /^\d{4}-\d{2}-\d{2}/.test(memPanel.belFirst),
     JSON.stringify({ count: memPanel.belCount, rows: memPanel.belRows, 第一行: memPanel.belFirst }));
+  /*
+   * 2026-12-09 站长报的：「记忆流里看不到 11.18 之后的圣经条目」。
+   * 面板以前只读 src/data/bellie/days/（机器人 11-19 以后只投群总结），
+   * 现在群总结里推导出来的天也要在这里出现 —— 列表是新的在前，第一行就是最新的那天。
+   */
+  const belTotal = Number((/共 (\d+) 条/.exec(memPanel.belCount) || [])[1] || 0);
+  check('⑫★ 圣经列表里有 11-18 之后的条目（群总结那一路也读进来了）',
+    /^\d{4}-\d{2}-\d{2}/.test(memPanel.belFirst) && memPanel.belFirst.slice(0, 10) > '2026-11-18' && belTotal > 200,
+    JSON.stringify({ 第一行: memPanel.belFirst, 共: belTotal }));
+  /* 手记是会长的那一堆：不写死条数，按副本里认领了那个 subs 的手记数来比 */
+  const diaryExpected = (() => {
+    const dir = path.join(DST, 'src', 'content', 'notes');
+    let n = 0;
+    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.md'))) {
+      const text = fs.readFileSync(path.join(dir, f), 'utf8');
+      const fm = (text.split(/^---$/m)[1] ?? '');
+      const m = /^subs:[ \t]*(.*)$/m.exec(fm);
+      if (m && m[1].includes('page-muu0iohn')) n += 1;
+    }
+    return n;
+  })();
   check('⑫★ 铃忆的冰室日记那一页列的是手记（一块 = 一篇），不是可编辑的条目',
-    memPanel.diaryRows === 57, `${memPanel.diaryRows} 行`);
+    memPanel.diaryRows === diaryExpected && diaryExpected > 0,
+    `${memPanel.diaryRows} 行（盘上 ${diaryExpected} 篇）`);
 
   check('这一趟没有 JS 报错', cdp.errors.length === 0, cdp.errors.slice(0, 3).join(' | '));
 

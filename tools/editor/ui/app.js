@@ -17635,9 +17635,24 @@ function memoryPages() {
 
 const memoryPage = (id) => memoryPages().find((p) => p.id === id) || null;
 
+/** 记忆流 / 圣经：手上还有没点「保存并重新构建」的改动 */
+function hasMemoryDrafts() {
+  if (bellieDirty.size) return true;
+  for (const set of memoryDirty.values()) if (set.size) return true;
+  return false;
+}
+
 async function openMemoryModal() {
   markWorkspaceActive('memory');
   els.memoryModal.hidden = false;
+  /*
+   * 已经读过一次、手里还有没保存的草稿：直接重画，**别整份重读** ——
+   * 重读会用盘上的旧内容把草稿换掉（2026-12-09 丢过三篇梦日记之后的加固）。
+   */
+  if (memoryData && bellieData && hasMemoryDrafts()) {
+    renderMemoryPanel();
+    return;
+  }
   els.memoryEditor.textContent = '正在读取…';
   try {
     /* 三份数据：成员表（成员选择器要用）、记忆流页面、圣经 */
@@ -17657,6 +17672,16 @@ async function openMemoryModal() {
 function closeMemoryModal() {
   els.memoryModal.hidden = true;
 }
+
+/*
+ * 刷新 / 关掉这一页会把还没落盘的草稿丢掉（那几张表单只写内存，
+ * 点页顶的「保存并重新构建」才落盘）。拦一下 —— 弹的是浏览器原生那句，不写自己的文案。
+ */
+window.addEventListener('beforeunload', (ev) => {
+  if (!hasMemoryDrafts()) return;
+  ev.preventDefault();
+  ev.returnValue = '';
+});
 
 /** 重画之后把「保存好了」写回新的状态栏（重画会换掉那个节点） */
 function flashMemoryStatus(text) {
@@ -17953,18 +17978,17 @@ function renderBelliePage(page, right, status) {
         a.rel = 'noopener';
         return a;
       })(),
-      '机器人 lingyi 每天往 src/data/bellie/days/<日期>.json 投一天；这里保存也只写那一天，谁也冲不掉谁。'
+      '机器人投的天落 src/data/bellie/days/<日期>.json；只投过群总结的那些天按群总结读，这里改了会写成天文件。'
     )
   );
   head.appendChild(
     panelRow(
-      '另外两处',
+      '查重',
       (() => {
         const p = document.createElement('p');
         p.className = 'hint';
         p.style.margin = '0';
-        p.textContent =
-          '群总结里那五条金句会在构建时自动并进来、复读的会在构建时查重删掉 —— 这两件事不在这里显示，也不在这里改。';
+        p.textContent = '复读的条目在构建时查重删掉（只留最早那条）—— 这里看到的是查重前的。';
         return p;
       })()
     )
@@ -18082,17 +18106,27 @@ async function saveBellie(btn, status) {
   btn.textContent = '正在保存…';
   status.textContent = '正在保存…';
   try {
-    const days = [...bellieDirty].sort();
-    let built = false;
-    let output = '';
-    for (const date of days) {
-      const day = (bellieData.days ?? []).find((d) => d.date === date);
-      const r = await apiPost('/api/bellie', { date, entries: day?.entries ?? [] });
-      built = r.built;
-      output = r.output ?? '';
-      bellieData.days = r.days;
+    /* 同「记忆流」那一份：先把改过的天抄下来，一次发过去 ——
+       以前边发边用服务端那份覆盖 bellieData.days，改 3 天只活 1 天。 */
+    const days = [...bellieDirty].sort().map((date) => ({
+      date,
+      entries: ((bellieData.days ?? []).find((d) => d.date === date)?.entries ?? []).map((e) => ({ ...e })),
+    }));
+    if (!days.length) {
+      status.textContent = '没有改动';
+      status.classList.remove('is-dirty');
+      return;
     }
+    const r = await apiPost('/api/bellie', { action: 'saveDays', days });
+    const got = new Map((r.saved?.days ?? []).map((d) => [d.date, d.count]));
+    const lost = days.filter((d) => (got.get(d.date) ?? -1) !== d.entries.length);
+    if (lost.length) {
+      throw new Error(`这几天没写进去：${lost.map((d) => d.date).join('、')}（草稿还在，再点一次）`);
+    }
+    bellieData.days = r.days;
     bellieDirty.clear();
+    const built = r.built;
+    const output = r.output ?? '';
     const msg = built
       ? '已保存并重新构建'
       : `数据已存好，但这次构建没成功：${String(output || '').split('\n').filter((l) => l.trim())[0]?.slice(0, 120) || '（没拿到原因）'}`;
@@ -18293,19 +18327,35 @@ async function saveMemoryDays(page, btn, status) {
   btn.textContent = '正在保存…';
   status.textContent = '正在保存…';
   try {
-    const days = [...memoryDirtyFor(page.id)].sort();
-    let built = false;
-    let output = '';
-    for (const date of days) {
-      const day = (page.stream.days ?? []).find((d) => d.date === date);
-      const r = await apiPost('/api/memory', { action: 'saveDay', id: page.id, date, entries: day?.entries ?? [] });
-      built = r.built;
-      output = r.output ?? '';
-      memoryData.streams = r.streams;
-      const fresh = (memoryData.streams ?? []).find((s) => s.id === page.id);
-      if (fresh) page.stream = fresh;
+    /*
+     * 先把改过的每一天按**现在内存里的样子**抄一份，再一次性发过去。
+     *
+     * 以前是「一天发一个请求，每个请求回来都用服务端那份覆盖 page.stream」：
+     * 还没落盘的日期在服务端是空的，一覆盖就把那几天的草稿清掉了，接着发的就是空数组 ——
+     * 改 3 天只有第一天活下来，而且照样报「保存好了」（2026-12-09 站长丢的三篇梦日记）。
+     * 现在：一次带上所有改过的天（服务端整天覆盖、只构建一次），对不上就报错，不悄悄丢。
+     */
+    const days = [...memoryDirtyFor(page.id)].sort().map((date) => ({
+      date,
+      entries: ((page.stream?.days ?? []).find((d) => d.date === date)?.entries ?? []).map((e) => ({ ...e })),
+    }));
+    if (!days.length) {
+      status.textContent = '没有改动';
+      status.classList.remove('is-dirty');
+      return;
     }
+    const r = await apiPost('/api/memory', { action: 'saveDays', id: page.id, days });
+    const got = new Map((r.saved?.days ?? []).map((d) => [d.date, d.count]));
+    const lost = days.filter((d) => (got.get(d.date) ?? -1) !== d.entries.length);
+    if (lost.length) {
+      throw new Error(`这几天没写进去：${lost.map((d) => d.date).join('、')}（草稿还在，再点一次）`);
+    }
+    memoryData.streams = r.streams;
+    const fresh = (memoryData.streams ?? []).find((s) => s.id === page.id);
+    if (fresh) page.stream = fresh;
     memoryDirtyFor(page.id).clear();
+    const built = r.built;
+    const output = r.output ?? '';
     const msg = built
       ? '已保存并重新构建'
       : `数据已存好，但这次构建没成功：${String(output || '').split('\n').filter((l) => l.trim())[0]?.slice(0, 120) || '（没拿到原因）'}`;

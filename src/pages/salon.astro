@@ -635,9 +635,31 @@ const members = salonMemberStats;
       landing = false;
     }
   };
+  /*
+   * 首屏万一短得连一屏都填不满（最后一簇只有一两条时就会这样），
+   * 页面根本滚不动 —— 没有 scroll 事件，也就永远不会去补更早的簇，
+   * 用户看到的就是「只有最新那一条」（2026-12-09 查「11.18 之后看不到圣经」时挖出来的，
+   * 精华这一页同一份脚本，一起补上）。
+   */
+  let filling = false;
+  const fillViewport = async () => {
+    if (!listBox || filling) return;
+    filling = true;
+    try {
+      for (let guard = 0; guard < TOTAL_CHUNKS + 2; guard += 1) {
+        if (Number(listBox.dataset.chunkFirst) <= 0) return;
+        /* 已经能滚了就停手：再往上翻交给用户自己滚 */
+        if (document.documentElement.scrollHeight > window.innerHeight + 200) return;
+        if (!(await loadPrev())) return;
+      }
+    } finally {
+      filling = false;
+    }
+  };
   window.addEventListener('load', () => {
     void landOnEntry().finally(() => {
       bootDone = true;
+      void fillViewport();
     });
     /* 字体分片 / 图片到位可能再挪一点位置，稍后再钉一次 */
     window.setTimeout(() => void landOnEntry(), 600);
@@ -646,6 +668,7 @@ const members = salonMemberStats;
   /* 落地那一步不管成没成都得开闸（`load` 万一没来，1.5 秒后也放开） */
   window.setTimeout(() => {
     bootDone = true;
+    void fillViewport();
   }, 1500);
 
   /* ============================================================

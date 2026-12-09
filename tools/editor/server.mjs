@@ -41,6 +41,13 @@ import { listVersions, versionDetail } from '../git/versions.mjs';
 */
 import { clearSessionPages, formatPageBlock, readSessionPages, writeSessionPage } from '../git/recent-pages.mjs';
 import { memoryDayMemberIds, memoryTag, memoryTags } from '../../src/utils/memory-stream-fields.mjs';
+/*
+ * 群总结 → 群圣经的解析规则（2026-12-09 加）。和站点构建期读的是同一份
+ * `tools/bellie/summary.mjs`：面板里看到的圣经，必须和页面上的一致 ——
+ * 以前面板只读 `src/data/bellie/days/`，而机器人 11-19 以后就没再投天文件了
+ * （后来只投群总结），于是面板里停在 11-18，页面却一直有新的。
+ */
+import { readSummaryDays } from '../bellie/summary.mjs';
 
 // ---------------------------------------------------------------
 // 基本路径与常量
@@ -6096,19 +6103,58 @@ function cleanMemoryEntry(raw, streamId) {
 }
 
 /* ------------------------------------------------------------------
-   铃忆圣经（2026-12-08，搬进「记忆流」面板）
+   铃忆圣经（2026-12-08 搬进「记忆流」面板；2026-12-09 补上群总结那一路）
 
-   数据：`src/data/bellie/days/<日期>.json`，一天一个文件，**只由机器人 lingyi 写**
-   （仓库根目录那份 `铃忆投递指引.md` 是给机器人看的）。所以这条 API 的形状和
-   记忆流那边一模一样：读是一天的清单，写只写"这一天"一个文件 ——
-   编辑器改一天，不至于把机器人刚投的另一天冲掉。
+   数据有两个来源，和站点构建时**一模一样**：
 
-   两条已知的"页面上比这里多"：① 群总结里那五条金句会在构建时并进圣经
-   （`src/utils/bellie.ts` + `tools/bellie/summary.mjs`），本 API 不读它；
-   ② 构建时还会查重（`tools/bellie/dedupe.mjs`）。这两件事都不在这里做，
-   面板上只显示天文件里的原始内容。
+     ① `src/data/bellie/days/<日期>.json` —— 天文件。机器人投的直接落这一份，
+        编辑器改了也写这一份（一天一个文件，谁写都不会覆盖别人那天；
+        仓库根目录那份 `铃忆投递指引.md` 是给机器人看的）。
+     ② `public/data/group-summaries/*.json` 里的 `statistics.golden_quotes` ——
+        2026-11-19 以后机器人只投群总结、不再投天文件了，构建时
+        （`src/utils/bellie.ts` + `tools/bellie/summary.mjs`）把这些金句并进圣经。
+        **同一天有天文件就以天文件为准**。
+
+   面板以前只读 ①，于是停在 11-18、页面却一直有新的（站长 2026-12-09 报的那条）。
+   现在 ② 也读进来，标记 `derived: true`（只读，不落盘）；在面板里改 ② 的那一天 =
+   写一份天文件把它定下来 —— 站点那边天文件优先，从此那一天以人改的为准。
+
+   剩下两件"页面上比这里多"的事不在这里做：构建时的查重
+   （`tools/bellie/dedupe.mjs`）、以及评语里 `user-00X` 换成正式成员名。
    ------------------------------------------------------------------ */
 const BELLIE_DAYS = path.join(PROJECT_ROOT, 'src', 'data', 'bellie', 'days');
+
+/** 群总结里推导出来的那些天（只读；解析规则和站点构建期共用一份） */
+function bellieSummaryDays() {
+  try {
+    return readSummaryDays({ root: PROJECT_ROOT }).days;
+  } catch {
+    return [];
+  }
+}
+
+/** 群总结里的一条 → 圣经的一条（`user-00X` 先换回群名片） */
+function bellieDerivedEntries(day) {
+  const users = day?.users ?? {};
+  const byNum = {};
+  for (const [id, nick] of Object.entries(users)) {
+    const digits = String(id).match(/\d+/);
+    if (digits) byNum[String(Number(digits[0]))] = nick;
+  }
+  const nameOf = (raw) => {
+    const s = String(raw ?? '').trim();
+    if (!/^user[-_]?\d+$/i.test(s)) return s;
+    const digits = s.match(/\d+/);
+    const nick = users[s] ?? (digits ? byNum[String(Number(digits[0]))] : undefined);
+    return nick ?? s;
+  };
+  return (Array.isArray(day?.entries) ? day.entries : []).map((e) => ({
+    time: String(e?.time ?? '').trim(),
+    text: String(e?.text ?? ''),
+    comment: String(e?.comment ?? ''),
+    name: nameOf(e?.name),
+  }));
+}
 
 async function readBellieDays() {
   const out = [];
@@ -6116,7 +6162,7 @@ async function readBellieDays() {
   try {
     files = (await fs.readdir(BELLIE_DAYS)).filter((f) => f.endsWith('.json'));
   } catch {
-    return out;
+    /* 还没投过天文件：不是错，下面还有群总结那一路 */
   }
   for (const f of files.sort()) {
     let day = null;
@@ -6129,7 +6175,43 @@ async function readBellieDays() {
     if (!MEMORY_DAY.test(date)) continue;
     out.push({ date, entries: Array.isArray(day?.entries) ? day.entries : [] });
   }
+  /* 群总结推导的那些天：天文件优先（同一天有天文件就跳过，和站点一条规则） */
+  const covered = new Set(out.map((d) => String(d.date)));
+  for (const day of bellieSummaryDays()) {
+    if (!MEMORY_DAY.test(String(day.date)) || covered.has(String(day.date))) continue;
+    out.push({ date: day.date, derived: true, source: day.file, entries: bellieDerivedEntries(day) });
+  }
   return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/**
+ * 写一天。空数组的含义（和站点那边对得上）：
+ *   · 这一天在群总结里有内容 → 写一份空天文件把它盖掉。天文件优先，站点就把这一天隐掉；
+ *     直接删文件的话群总结那五条会「复活」，看起来像清空没生效。
+ *   · 只有天文件、群总结里没有这一天 → 删掉文件（等于没投过）。
+ */
+async function writeBellieDay(date, entries) {
+  const file = path.join(BELLIE_DAYS, `${date}.json`);
+  let exists = true;
+  try {
+    await fs.access(file);
+  } catch {
+    exists = false;
+  }
+  if (!entries.length) {
+    if (!bellieSummaryDays().some((d) => String(d.date) === date)) {
+      if (exists) await fs.rm(file, { force: true });
+      return 0;
+    }
+  }
+  await fs.mkdir(BELLIE_DAYS, { recursive: true });
+  try {
+    await fs.copyFile(file, `${file}.bak`);
+  } catch {
+    /* 第一次写这一天，没有旧文件 */
+  }
+  await fs.writeFile(file, `${JSON.stringify({ date, entries }, null, 2)}\n`, 'utf8');
+  return entries.length;
 }
 
 /** 一条圣经：只有 时刻 / 正文 / 评语 / 署名（站点那边按名字认成员） */
@@ -6160,26 +6242,32 @@ async function handleBellie(req, res, route) {
 
   if (route === '/api/bellie' && req.method === 'POST') {
     const payload = await readBody(req);
-    const action = String(payload?.action || 'saveDay');
-    const date = String(payload?.date || '').trim();
-    if (!MEMORY_DAY.test(date)) throw httpError(400, `日期要写成 2026-12-08 这样：${date}`);
-    const file = path.join(BELLIE_DAYS, `${date}.json`);
+    const action = String(payload?.action || 'saveDays');
 
+    /*
+     * 写：`saveDays`（一次带上改过的所有天，整天覆盖）为主，`saveDay`（老的单天写法）还认。
+     * 为什么要一次写多天：以前前端每天发一个请求，每个请求都会把 `days` 整份重新读回来，
+     * 还没写的那几天就变成空数组 —— 改 3 天只能活 1 天（2026-12-09 梦日记丢了 3 篇的同一个毛病）。
+     * 顺带把构建从「每天一遍」压成「一次」。
+     */
+    let entriesOf = [];
     if (action === 'deleteDay') {
-      await fs.rm(file, { force: true });
+      const date = String(payload?.date || '').trim();
+      if (!MEMORY_DAY.test(date)) throw httpError(400, `日期要写成 2026-12-08 这样：${date}`);
+      await fs.rm(path.join(BELLIE_DAYS, `${date}.json`), { force: true });
+      entriesOf = [{ date, count: 0 }];
     } else {
-      const entries = (Array.isArray(payload?.entries) ? payload.entries : []).map(cleanBellieEntry).filter(Boolean);
-      if (!entries.length) {
-        await fs.rm(file, { force: true });
-      } else {
-        await fs.mkdir(BELLIE_DAYS, { recursive: true });
-        try {
-          await fs.copyFile(file, `${file}.bak`);
-        } catch {
-          /* 第一次写这一天 */
-        }
-        await fs.writeFile(file, `${JSON.stringify({ date, entries }, null, 2)}\n`, 'utf8');
+      const list =
+        action === 'saveDays' && Array.isArray(payload?.days)
+          ? payload.days
+          : [{ date: payload?.date, entries: payload?.entries }];
+      for (const item of list) {
+        const date = String(item?.date || '').trim();
+        if (!MEMORY_DAY.test(date)) throw httpError(400, `日期要写成 2026-12-08 这样：${date}`);
+        const entries = (Array.isArray(item?.entries) ? item.entries : []).map(cleanBellieEntry).filter(Boolean);
+        entriesOf.push({ date, count: await writeBellieDay(date, entries) });
       }
+      if (!entriesOf.length) throw httpError(400, '没有要写的天');
     }
 
     /* 记「近期更新」：这一页是铃忆的冰室圣经 */
@@ -6187,13 +6275,16 @@ async function handleBellie(req, res, route) {
 
     let built = false;
     let output = '';
-    try {
-      await runBuild();
-      built = true;
-    } catch (err) {
-      output = String(err?.message || err);
+    if (payload?.build !== false) {
+      /* `build: false` 只给验收脚本用（同上） */
+      try {
+        await runBuild();
+        built = true;
+      } catch (err) {
+        output = String(err?.message || err);
+      }
     }
-    return sendJson(res, 200, { ok: true, built, output, days: await readBellieDays() });
+    return sendJson(res, 200, { ok: true, built, output, saved: { days: entriesOf }, days: await readBellieDays() });
   }
 
   return false;
@@ -6292,29 +6383,44 @@ async function handleMemory(req, res, route) {
       if (!(await readCfg())) throw httpError(404, `没有 ${id} 这一页`);
       saved = await writeCfg(payload?.config ?? {});
       note = { href: saved.route, title: saved.title };
-    } else if (action === 'saveDay') {
+    } else if (action === 'saveDay' || action === 'saveDays') {
       if (!(await readCfg())) throw httpError(404, `没有 ${id} 这一页`);
-      const date = String(payload?.date || '').trim();
-      if (!MEMORY_DAY.test(date)) throw httpError(400, `日期要写成 2026-12-08 这样：${date}`);
-      const entries = (Array.isArray(payload?.entries) ? payload.entries : [])
-        .map((entry) => cleanMemoryEntry(entry, id))
-        .filter(Boolean);
+      /*
+       * 一次写多天（`saveDays`）是正常走法：改过的每一天原样覆盖那一天的文件。
+       * 以前前端一天发一个请求，每个请求都把整个 `streams` 重新读回来 —— 还没写的那几天
+       * 在服务端还是空的，前端却拿它覆盖了自己内存里的草稿，于是「改 3 天只活 1 天」
+       * （2026-12-09 站长丢的 3 篇梦日记就是这么没的）。写多天 + 只构建一次，两边都对。
+       * `saveDay` 这种单天写法还认（老脚本 / 老缓存里的页面在用它）。
+       */
+      const list =
+        action === 'saveDays' && Array.isArray(payload?.days)
+          ? payload.days
+          : [{ date: payload?.date, entries: payload?.entries }];
       await fs.mkdir(daysDir, { recursive: true });
-      const file = path.join(daysDir, `${date}.json`);
-      try {
-        await fs.copyFile(file, `${file}.bak`);
-      } catch {
-        /* 第一次写这一天，没有旧文件 */
-      }
-      if (!entries.length) {
-        /* 这一天被清空了：文件删掉（页面那边按文件列天，留着空文件等于留一行空白） */
-        await fs.rm(file, { force: true });
-      } else {
-        await fs.writeFile(file, `${JSON.stringify({ date, entries }, null, 2)}\n`, 'utf8');
+      const written = [];
+      for (const item of list) {
+        const date = String(item?.date || '').trim();
+        if (!MEMORY_DAY.test(date)) throw httpError(400, `日期要写成 2026-12-08 这样：${date}`);
+        const entries = (Array.isArray(item?.entries) ? item.entries : [])
+          .map((entry) => cleanMemoryEntry(entry, id))
+          .filter(Boolean);
+        const file = path.join(daysDir, `${date}.json`);
+        try {
+          await fs.copyFile(file, `${file}.bak`);
+        } catch {
+          /* 第一次写这一天，没有旧文件 */
+        }
+        if (!entries.length) {
+          /* 这一天被清空了：文件删掉（页面那边按文件列天，留着空文件等于留一行空白） */
+          await fs.rm(file, { force: true });
+        } else {
+          await fs.writeFile(file, `${JSON.stringify({ date, entries }, null, 2)}\n`, 'utf8');
+        }
+        written.push({ date, count: entries.length });
       }
       const cfg = await readCfg();
       note = { href: String(cfg?.route || `/${id}/`), title: String(cfg?.title || id) };
-      saved = { date, entries };
+      saved = { days: written };
     } else if (action === 'deleteDay') {
       const date = String(payload?.date || '').trim();
       if (!MEMORY_DAY.test(date)) throw httpError(400, `日期要写成 2026-12-08 这样：${date}`);
@@ -6336,14 +6442,17 @@ async function handleMemory(req, res, route) {
       保存完顺手构建一次（和精华 / 圣经那几个面板一样）：
       不构建的话预览和站点都还是旧的，看起来像没保存上。
       构建失败也不当保存失败 —— 文件已经落盘了，把输出带回去让人看见。
+      `build: false` 只给验收脚本用（写盘要验、但不想等一次 20 秒的构建）。
     */
     let built = false;
     let output = '';
-    try {
-      await runBuild();
-      built = true;
-    } catch (err) {
-      output = String(err?.message || err);
+    if (payload?.build !== false) {
+      try {
+        await runBuild();
+        built = true;
+      } catch (err) {
+        output = String(err?.message || err);
+      }
     }
     return sendJson(res, 200, { ok: true, built, output, saved, streams: await readMemoryStreams() });
   }

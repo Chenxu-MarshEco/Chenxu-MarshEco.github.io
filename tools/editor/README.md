@@ -1046,7 +1046,7 @@ GitHub 账号**。用户要的是「黎语堂有自己的注册用户」而且�
 | 清单里写的 | 地址 | 数据 | 说明 |
 | --- | --- | --- | --- |
 | 冰室精华 | `/salon/` | `src/data/salon.json` 的 `essences` | 原来那个独立的「精华」面板整块搬进来了（含「导入最新精华」）；行和表单就是原来的 `essenceRow` / `openEssenceForm`，一行没重写 |
-| 铃忆圣经 | `/bellie/` | `src/data/bellie/days/<日期>.json` | 机器人 lingyi 每天投一天；这里保存也只写那一天 |
+| 铃忆圣经 | `/bellie/` | `src/data/bellie/days/<日期>.json` + 群总结里的金句 | 面板读到的是**和页面同一份**：天文件 + `public/data/group-summaries/` 里 `statistics.golden_quotes` 推导出来的天（后者标 `derived`，只投过群总结的那些天）；同一天有天文件就以天文件为准 |
 | 冰室梦日记 / 域主今天吃什么 / 以后新建的 | `/dreamlogic/`、`/oishiimainichi/` … | `src/data/memory/<id>/days/<日期>.json` | 页面顶上的「＋ 新建一页」建新的 |
 | 铃忆的冰室日记 | `/huaya/01nikki/` | 不存数据（`source: 'notes'`） | 一条 = 一篇手记，这里只列出来，正文去「手记」面板改 |
 
@@ -1058,18 +1058,29 @@ GitHub 账号**。用户要的是「黎语堂有自己的注册用户」而且�
   （「域主今天吃什么」= 早餐 / 中餐 / 晚餐 / 夜宵 / 零食，用 / 或逗号隔开），
   之后编辑某一条时就能选它；站点上显示成成员名后面那个小圆角标签（tags.css 里叫作 `.salon__badge`），
   也进搜索。数据里就是条目上的 `tag` 字段，留空 = 不显示。
-- **一天一个文件**：圣经和记忆流都是按天存的，保存只写改过的那几天
-  （`saveDay`），机器人同一天在写另一天也冲不掉。改日期 = 这一条搬到那一天。
+- **一天一个文件，但一次保存可以带好几天**（2026-12-09 改）：圣经和记忆流都按天存，
+  保存只写改过的那几天（`saveDays`：一次请求带上所有改过的天，服务端整天覆盖、只构建一次），
+  机器人同一天在写另一天也冲不掉。改日期 = 这一条搬到那一天。
+  ⚠ 以前是「一天发一个请求、每个请求回来都把服务端那份塞回草稿」，还没落盘的日期
+  在服务端是空的，一塞就清掉，**改 3 天只有第一天活下来**（2026-12-09 站长丢的三篇梦日记）；
+  现在一批写完才换草稿，条数对不上会直接报「这几天没写进去」，不再悄悄丢。
+  另外：面板开着、手上还有没点保存的草稿时，再点一次这一栏**不会重读**（重读会冲掉草稿）；
+  刷新网页会被浏览器拦一下。
+- **清空 = 显式清空**：群总结里有内容的那天长按删掉最后一条，会写一份空的天文件把它盖掉
+  （站上天文件优先）；只有天文件、群总结里没有的那天才删文件。
 - **发布放行**：`tools/publish/gate.mjs` 的 `ALLOW` 里有
   `src/data/memory/<id>/days/<日期>.json`（机器人投一天也能自己发出去）；
   `stream.json` 不在里面 —— 改页面的壳要走站长。圣经那份数据本来就在放行名单的
   「群总结 / 铃忆日记」那几条里。
 - 「精华」原来那个独立工作面入口已经拿掉了（`openEssencesModal` / `renderEssencesPanel`
   代码还在，只是没有入口；`closeOtherWorkspaces()` 里补了一句，切面板时照样会把它收掉）。
-- 接口：`GET/POST /api/memory`（`createStream` / `saveStream` / `saveDay` /
-  `deleteDay` / `deleteStream`）、`GET/POST /api/bellie`（`saveDay` / `deleteDay`）。
+- 接口：`GET/POST /api/memory`（`createStream` / `saveStream` / `saveDays`（多天，主用）/
+  `saveDay`（单天，老写法还认）/ `deleteDay` / `deleteStream`）、`GET/POST /api/bellie`
+  （`saveDays` / `saveDay` / `deleteDay`）。两个 POST 都认 `build: false`（验收脚本用：写盘要验、
+  不等那 20 秒构建）。
 - 验收：`node tools/checks/editor-ui-check.mjs` 的 ⑫ 段（清单有那五页、精华 864 条、
-  点「编辑」开的是原来那张表单、圣经有行、日记那页是 57 篇手记）；
+  点「编辑」开的是原来那张表单、圣经有行**并且有 11-18 之后的**、日记那页 = 盘上手记数）；
+  写多天那一套在 `node tools/checks/memory-save-check.mjs`；
   站点那边是 `node tools/checks/memory-stream-check.mjs`。
 
 
