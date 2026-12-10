@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-10",
+  "entries": [
+    {
+      "time": "12:12",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c"
+      ],
+      "text": "炒牛排",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261210-furian-2e8b2ea75ebe6c1b752bd976a03bc4ac.jpg"
+      ],
+      "tag": "午餐"
+    },
+    {
+      "time": "19:46",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c"
+      ],
+      "text": "豆芽炒鳗鲞 羊蝎子汤锅 红糖馒头 粉丝鲍鱼",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261210-furian-c1d646907c34960eb0729b0d784092b1.jpg"
+      ],
+      "tag": "晚餐"
+    }
+  ]
+}
