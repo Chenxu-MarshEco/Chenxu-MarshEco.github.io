@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-11",
+  "entries": [
+    {
+      "time": "12:48",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c"
+      ],
+      "text": "凉拌猪头肉",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261211-furian-8aa28cde1e290eb975313d712bb54fd7.jpg"
+      ],
+      "tag": "午餐"
+    },
+    {
+      "time": "17:58",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c"
+      ],
+      "text": "㸆菜年糕 上海青炖排骨",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261211-furian-346c9923f42a84da947adfb44a6aca9e.jpg"
+      ],
+      "tag": "晚餐"
+    }
+  ]
+}
