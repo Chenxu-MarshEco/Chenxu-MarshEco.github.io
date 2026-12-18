@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-18",
+  "entries": [
+    {
+      "time": "00:48",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c",
+        "m13-d1c9"
+      ],
+      "text": "淄博烧烤卷饼",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261218-furian-b64c45d8f391c439aa3b6157f1e7573c.jpg"
+      ],
+      "tag": "夜宵"
+    },
+    {
+      "time": "07:30",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c"
+      ],
+      "text": "🍜",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261218-furian-af70d05a890489990d508c4a1cadec13.jpg"
+      ],
+      "tag": "早餐"
+    },
+    {
+      "time": "11:22",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c"
+      ],
+      "text": "贵州水城羊肉米线",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261218-furian-41ac5edcfd528e13cd6034cdc951fc60.jpg"
+      ],
+      "tag": "午餐"
+    },
+    {
+      "time": "18:42",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c",
+        "m13-d1c9"
+      ],
+      "text": "椰子鸡火锅 鸭肠",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261218-furian-9c4638fda19b3bcbb2d54967f285de03.jpg"
+      ],
+      "tag": "晚餐"
+    }
+  ]
+}
