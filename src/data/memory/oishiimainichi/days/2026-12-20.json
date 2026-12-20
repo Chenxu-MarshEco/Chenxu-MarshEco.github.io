@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-20",
+  "entries": [
+    {
+      "time": "14:37",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c",
+        "m13-d1c9"
+      ],
+      "text": "酱大骨 酱鸡腿 留夫鸭鸭脖",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261220-furian-91a4d23a57b6293fa3f0d2f7f04eff36.jpg"
+      ],
+      "tag": "午餐"
+    },
+    {
+      "time": "19:31",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c",
+        "m13-d1c9"
+      ],
+      "text": "凉拌鸡爪 麻油鸭 空心菜 极品满膏大毛蟹",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261220-furian-92223d5d395a616510c8c3003bff2d68.jpg"
+      ],
+      "tag": "晚餐"
+    }
+  ]
+}
