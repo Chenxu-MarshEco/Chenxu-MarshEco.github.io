@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-21",
+  "entries": [
+    {
+      "time": "01:56",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c",
+        "m13-d1c9"
+      ],
+      "text": "嫩牛五方 鸡肉卷 三文鱼寿司",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261221-furian-42ef5fd23147d6cdc6696004dd84a9f9.jpg"
+      ],
+      "tag": "夜宵"
+    },
+    {
+      "time": "07:16",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c",
+        "m13-d1c9"
+      ],
+      "text": "🍜",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261221-furian-de1d5a9c4574d2f17880f6efe2402f31.jpg"
+      ],
+      "tag": "早餐"
+    },
+    {
+      "time": "12:43",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c"
+      ],
+      "text": "沂蒙山炒鸡",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261221-furian-4cda3f1877470bb07786315ff727df04.jpg"
+      ],
+      "tag": "午餐"
+    },
+    {
+      "time": "18:12",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c"
+      ],
+      "text": "茭白炒蚕豆 白菜 烤鸭",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261221-furian-1275ff027c76927519bfa5559c415de8.jpg"
+      ],
+      "tag": "晚餐"
+    }
+  ]
+}
