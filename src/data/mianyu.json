@@ -10,7 +10,7 @@
     "「助手日志」块（page 里 type: \"logs\"）—— 换页面/挪位置都行，内容始终读这一份。"
   ],
   "title": "眠鱼志",
-  "updated": "2026.12.09",
+  "updated": "2026.12.21",
   "entries": [
     {
       "id": "log-2026914",
@@ -216,6 +216,11 @@
       "id": "log-20261209",
       "date": "2026.12.09",
       "text": "① 编辑器「看效果」看不见刚存的条目：记忆流/圣经的数据是 fs 读盘、不在 Vite 模块图里，却写成了 module 级永久缓存，dev 一直用第一次读的那份。两处改成函数 + dev 下 800ms 短缓存（构建不变）；bellieEntries / bellieMemberStats 跟着改成函数，调用处一起改。\n\n② 记忆流面板的圣经停在 11-18：面板只读 days/，机器人 11-19 起只投群总结。现在 /api/bellie 也读群总结（共用 summary.mjs，天文件优先，推导的标 derived）；改这种天 = 写天文件定下来，清空 = 写空文件盖掉。\n\n③ 改 3 天只活 1 天（丢的三篇梦日记）：前端一天一个请求、每个回来都拿服务端那份覆盖草稿，没落盘的日期被清成空数组还报「保存好了」。改成一次发多天（saveDays，只构建一次），整批写完才换草稿，条数对不上直接报错。\n\n④ /bellie/ 最后一簇只有一条时页面填不满屏、滚不动 → 永远补不上更早的簇。三页（salon/bellie/记忆流）落地后补到能滚。\n\n⑤ 新做「蒸汽波日落」底（sunset.css + SunsetSky.astro）：骨架借 crt.css，去掉雪花/撕裂/闪烁；配色 日落黄 #ffd447 ＋ 花娅粉 #f0a6c8（取自花娅陌域封面天空）。BaseLayout 按 bodyClass 挂：深色页 ink（黄只在落日、地平线、最底边，浅字仍好读）、默认亮色页 paper（奶油黄→花娅粉）；首页与文章页不塞。\n\n梦日记正文没救回来（只写进过一条，没 .bak、git 里也没有），两张配图还在。\n\n验：sunset-sky 15/15（新）；site-smoke 197/197；memory-stream 53/53；bellie-summary 20/20；memory-save 18/18；editor-ui 90/90；hidden-elements 9/9；iceberg-chart 66/0；a11y 全过。board-contrast 只红首页「日历数字 1.15:1」（stash 掉这轮也红，首页改版留下的）；post-crt 33/3 老红。"
+    },
+    {
+      "id": "log-20261221",
+      "date": "2026.12.21",
+      "text": "站长认了两张群名片：群圣经里「成都AG超玩会·完美无税的妹妹大人」（群总结里还被截成「成都AG超玩会妹妹大」）是 Raw，「怨妇」是 马斯。\n\n`tools/salon/aliases.json` 的 nick 区补了这几行（原样带 · 的、洗掉符号的、截短的都认），12-16～12-20 那 5 条圣经不再原样露群名片：`/bellie.json` 里 5 条署 Raw、2 条署 马斯，全页仍是 0 处 user-00x。`tools/checks/bellie-summary-check.mjs` 加了这条回归验收（照 11-30 那条 DING 检查写的），删掉别名表那几行会红。\n\n验：bellie-summary-check 22/22 PASS；astro build 210 页。\n\n另：12-20 评语里的「🧚‍♀️妖精🧚（🚪88/138/200）」没在别名表里，仍原样显示（没动，等站长认）。"
     }
   ]
 }

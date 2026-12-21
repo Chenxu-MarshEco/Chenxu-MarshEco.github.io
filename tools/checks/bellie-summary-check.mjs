@@ -221,6 +221,33 @@ try {
       + (dingLeaked.length ? `；露在署名上的：${dingLeaked.map((e) => e.date).join('、')}` : '')
   );
 
+  /* ---- ②★ 站长 2026-12-21 点名的两张群名片：成都AG…的妹妹大人 → Raw，怨妇 → 马斯 ---- */
+  /*
+   * 和上面那条（DING）一个道理：名片认不出来就会原样当署名，
+   * 把「成都AG超玩会·完美无税的妹妹大人」「成都AG超玩会妹妹大」「怨妇」露在圣经卡片上。
+   * 这三行别名是站长 2026-12-21 亲口认的（妹妹大人＝Raw、怨妇＝马斯），
+   * 以后谁从 aliases.json 里删掉，这里就红。
+   */
+  const NICK_WANT = [
+    { label: '成都AG超玩会·完美无税的妹妹大人（还有被截短的成都AG超玩会妹妹大）', senders: ['成都AG超玩会·完美无税的妹妹大人', '成都AG超玩会妹妹大'], want: 'Raw' },
+    { label: '怨妇', senders: ['怨妇'], want: '马斯' },
+  ];
+  for (const w of NICK_WANT) {
+    const texts = new Set(
+      raw.flatMap((s) => s.quotes.filter((q) => w.senders.includes(String(q.sender ?? ''))).map((q) => keyOf(q.content)))
+    );
+    const hit = entries.filter((e) => texts.has(keyOf(e.text)));
+    const bad = hit.filter((e) => String(e.member ?? '') !== w.want);
+    const leaked = entries.filter((e) => w.senders.includes(String(e.member ?? '')));
+    check(
+      `★ 「${w.label}」认成 ${w.want}（站长 2026-12-21 说的；别再署那个群名片）`,
+      texts.size > 0 && hit.length > 0 && bad.length === 0 && leaked.length === 0,
+      `群总结里 ${texts.size} 条；页面上认成 ${w.want} 的 ${hit.length - bad.length} 条`
+        + (bad.length ? `；认错的：${bad.map((e) => `${e.date}→${e.member}`).join('、')}` : '')
+        + (leaked.length ? `；露在署名上的：${leaked.map((e) => e.date).join('、')}` : '')
+    );
+  }
+
   /* ---- ②a 查重：任何一条正文在整页里最多出现一次（复读的只留最早那条） ---- */
   const seenText = new Map();
   const textDups = [];
