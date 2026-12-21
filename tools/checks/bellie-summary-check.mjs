@@ -231,6 +231,7 @@ try {
   const NICK_WANT = [
     { label: '成都AG超玩会·完美无税的妹妹大人（还有被截短的成都AG超玩会妹妹大）', senders: ['成都AG超玩会·完美无税的妹妹大人', '成都AG超玩会妹妹大'], want: 'Raw' },
     { label: '怨妇', senders: ['怨妇'], want: '马斯' },
+    { label: '🧚‍♀️妖精🧚（🚪88/138/200）', senders: ['🧚‍♀️妖精🧚（🚪88/138/200）'], want: 'OWQ' },
   ];
   for (const w of NICK_WANT) {
     const texts = new Set(

@@ -220,7 +220,7 @@
     {
       "id": "log-20261221",
       "date": "2026.12.21",
-      "text": "站长认了两张群名片：群圣经里「成都AG超玩会·完美无税的妹妹大人」（群总结里还被截成「成都AG超玩会妹妹大」）是 Raw，「怨妇」是 马斯。\n\n`tools/salon/aliases.json` 的 nick 区补了这几行（原样带 · 的、洗掉符号的、截短的都认），12-16～12-20 那 5 条圣经不再原样露群名片：`/bellie.json` 里 5 条署 Raw、2 条署 马斯，全页仍是 0 处 user-00x。`tools/checks/bellie-summary-check.mjs` 加了这条回归验收（照 11-30 那条 DING 检查写的），删掉别名表那几行会红。\n\n验：bellie-summary-check 22/22 PASS；astro build 210 页。\n\n另：12-20 评语里的「🧚‍♀️妖精🧚（🚪88/138/200）」没在别名表里，仍原样显示（没动，等站长认）。"
+      "text": "站长认了三张群名片：群圣经里「成都AG超玩会·完美无税的妹妹大人」（群总结里还被截成「成都AG超玩会妹妹大」）是 Raw，「怨妇」是 马斯，「🧚‍♀️妖精🧚（🚪88/138/200）」是 OWQ（妖精改了名片、后面挂了一串数字）。\n\n`tools/salon/aliases.json` 的 nick 区补了这几行（原样带 · 的、洗掉符号的、截短的、只剩 妖精88138200 的都认），12-16～12-20 那 8 条圣经不再原样露群名片：`/bellie.json` 里 5 条署 Raw、2 条署 马斯、1 条署 OWQ，全页仍是 0 处 user-00x。`tools/checks/bellie-summary-check.mjs` 加了这几条的回归验收（照 11-30 那条 DING 检查写的），删掉别名表那几行会红。\n\n验：bellie-summary-check 23/23 PASS；astro build 211 页。"
     }
   ]
 }
