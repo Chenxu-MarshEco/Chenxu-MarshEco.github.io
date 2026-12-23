@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-23",
+  "entries": [
+    {
+      "time": "14:37",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c"
+      ],
+      "text": "湘味小炒之土豆丝 青椒炒鸡蛋 小葱烧鸡块",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261223-furian-8fa0e23cd80b725ee49ddd3d111d3d5d.jpg"
+      ],
+      "tag": "午餐"
+    },
+    {
+      "time": "19:00",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c"
+      ],
+      "text": "面包奶油浓汤 三门冬至圆 菌菇炖牛肉",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261223-furian-0092d9e44548fabdf4ed59fe3430d8d4.jpg"
+      ],
+      "tag": "晚餐"
+    }
+  ]
+}
