@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-24",
+  "entries": [
+    {
+      "time": "11:57",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c"
+      ],
+      "text": "咖喱猪排饭",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261224-furian-9d30472ade33a0bb94becab3467dfde5.jpg"
+      ],
+      "tag": "午餐"
+    },
+    {
+      "time": "18:41",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c"
+      ],
+      "text": "肉饼子炖蛋 炖蘑菇 上海青",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261224-furian-6ff520962b3cb9561d105ffcae17bbac.jpg"
+      ],
+      "tag": "晚餐"
+    }
+  ]
+}
