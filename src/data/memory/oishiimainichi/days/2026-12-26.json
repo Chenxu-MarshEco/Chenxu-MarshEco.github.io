@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-26",
+  "entries": [
+    {
+      "time": "12:52",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c"
+      ],
+      "text": "牛杂面",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261226-furian-33915a8d82dd24f4f6ee9b75396b7643.jpg"
+      ],
+      "tag": "午餐"
+    },
+    {
+      "time": "17:50",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c"
+      ],
+      "text": "绍兴豆腐乳 白煮排骨 上海青",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261226-furian-96f37e6804032a5ba8c47affd263d122.jpg"
+      ],
+      "tag": "晚餐"
+    }
+  ]
+}
