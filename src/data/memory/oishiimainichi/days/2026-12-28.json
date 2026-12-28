@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-28",
+  "entries": [
+    {
+      "time": "13:03",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c"
+      ],
+      "text": "云南金汤肥牛米线",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261228-furian-6946987537a5561ce202a0f51f81e993.jpg"
+      ],
+      "tag": "午餐"
+    },
+    {
+      "time": "18:34",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c"
+      ],
+      "text": "麻油鸭 白切牛肉 菠菜",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261228-furian-55a1829fb6d0cc288838dfd896c8cc34.jpg"
+      ],
+      "tag": "晚餐"
+    }
+  ]
+}
