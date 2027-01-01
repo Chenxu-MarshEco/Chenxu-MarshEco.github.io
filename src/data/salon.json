@@ -12,7 +12,7 @@
   "title": "冰室精华",
   "note": "由群精华导出文件整理：文字 / 完美对话 / AI 创作三类都在，一条没丢。",
   "timelineId": "tl-mu6e19cb793",
-  "updated": "2026-12-31",
+  "updated": "2027-01-02",
   "eras": [
     {
       "id": "era1",
@@ -11380,7 +11380,9 @@
       "date": "2026-12-01",
       "time": "22:09",
       "text": "",
-      "images": [],
+      "images": [
+        "/img/uploads/20270102-0226-31b1-8f9f14f58f1e85ad4a146beedc00136a.jpg"
+      ],
       "eraId": "era5"
     },
     {
@@ -11390,11 +11392,11 @@
       "date": "2026-12-02",
       "time": "18:23",
       "text": "- 横跨一个世纪的书柜，连着一条若隐若现的银线，强韧的胶水？\n- 蜘蛛侠的超粗便便？蛞蝓人的斑痕累累？",
-      "ocr": true,
       "images": [
         "/img/salon/e0900-1.png"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0899",
@@ -11407,11 +11409,11 @@
       "date": "2026-12-02",
       "time": "23:15",
       "text": "- bellie 0\n- 隰辰煦能晚上 11 ： 11\n- @bellie 去给他炒几个菜吃\n- · 哦。可是铃忆不会炒菜\n- 也\n- 去不了他那边。\n- 蛞蝓伙伴\n- bellie 晚上 11 ： 12\n- · 哦。可是铃忆不会炒菜\n- 他那边。\n- 不要说怎么令人伤心的话\n- 偶不不。。\n- SSWTLZZ 晚上 1 1 ： 1 3\n- 不要说怎么令人伤心的话\n- · 也去不了\n- 生 lndividual quota reached.\n- Please upgrade your\n- subscription tO increase your\n- limits. Resets in 2h46m5S ·",
-      "ocr": true,
       "images": [
         "/img/salon/e0899-1.jpg"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0898",
@@ -11461,11 +11463,11 @@
       "date": "2026-12-07",
       "time": "17:58",
       "text": "- 隰辰煦\n- 隰辰煦暴力配平\n- SSWTLZZ ：没有吧，因为这种东西也是航空学一个董大游玩部分\n- SSWT Z ：就像做弹幕要考虑难度一样，赫赫\n- 入夕：赫赫\n- 平铃：好吧\n- 平铃：创造模式最好不要让我齿\n- 平铃：不错\n- 铃忆 Lingyi 丷掉出了这个世界\n- <Chenxu—MarshEco> tname ： \"hakurei-reim1Jf ， x ：一 288 ， y ：一 1979 ， z:-106 ，\n- dim ： minecraft ： overworldl\n- 巒 <Chenxu—MarshEco> ？\n- 隰辰煦 [ 图片 ]\n- 隰辰煦？？？\n- 隰辰煦不是\n- 隰辰煦：这是啥？",
-      "ocr": true,
       "images": [
         "/img/salon/e0895-1.jpg"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0894",
@@ -11476,11 +11478,11 @@
       "date": "2026-12-07",
       "time": "18:04",
       "text": "- 蛞蝓伙伴\n- 隰辰煦氫晚上 6 ： 03\n- 这部车\n- 这不错",
-      "ocr": true,
       "images": [
         "/img/salon/e0894-1.jpg"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0893",
@@ -11489,11 +11491,11 @@
       "date": "2026-12-07",
       "time": "20:14",
       "text": "- 创建房间\n- 2 人\n- 房间名\n- 进的死爸妈\n- 房间可见性\n- 厶，\n- Lunatic\n- 不限速移动\n- 不禁用\n- 创建房间",
-      "ocr": true,
       "images": [
         "/img/salon/e0893-1.png"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0892",
@@ -11514,11 +11516,11 @@
       "date": "2026-12-09",
       "time": "18:45",
       "text": "- 妹妹从入（葬愛卜戀 0 點丿暗有修羅） 0\n- 阴毛接力赛\n- 妹妹从入（葬愛卜戀 0 點丿暗宿修羅） 0\n- 把你的阴，我的阴，串一串，\n- 一株鱼腥草，串一个，同性链",
-      "ocr": true,
       "images": [
         "/img/salon/e0891-1.jpg"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0890",
@@ -11551,11 +11553,11 @@
       "date": "2026-12-14",
       "time": "21:22",
       "text": "- 0\n- [ 生存服 ]Arcarlight:ßåDå, 国模\n- 0\n- [ 生存服 ]Arcarlight: 我用被\n- 0\n- Arc 丽 ight 被一股神秘的力量杀死\n- 了",
-      "ocr": true,
       "images": [
         "/img/salon/e0888-1.jpg"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0887",
@@ -11672,11 +11674,11 @@
       "date": "2026-12-18",
       "time": "15:58",
       "text": "- 没鼻毛的大象\n- BJ4JU5RJ",
-      "ocr": true,
       "images": [
         "/img/salon/e0878-1.png"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0877",
@@ -11685,11 +11687,11 @@
       "date": "2026-12-20",
       "time": "01:10",
       "text": "- 营火烧烤\n- 交纳的道具\n- 巨戟龙的刺钉尾\n- 烧烤",
-      "ocr": true,
       "images": [
         "/img/salon/e0877-1.png"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0875",
@@ -11724,11 +11726,11 @@
       "date": "2026-12-21",
       "time": "11:58",
       "text": "- 0\n- S SWTLZZ\n- @bellie 感觉跟我差不多，表面上懒散随和，跟众人打成一片，但实际上走一步篡十步\n- ．．好多字。\n- 铃忆镇不亻主。\n- 月夕心里的廣，还是先不要放出来了。\n- 铃忆镇不亻主。\n- 月夕心里的廣，还是先不要放出来了。\n- 铃忆镇不亻主。\n- 月夕心里的廣，还是先不要放出来了。\n- ．．．好多字。\n- ．．．好多字。",
-      "ocr": true,
       "images": [
         "/img/salon/e0874-1.png"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0873",
@@ -11737,11 +11739,11 @@
       "date": "2026-12-21",
       "time": "16:17",
       "text": "- 16 ： 08\n- 无码 AV\n- 龠\n- repeat 《北京赛车群\n- 发送消息\n- O\n- 0\n- 00\n- 00",
-      "ocr": true,
       "images": [
         "/img/salon/e0873-1.png"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0872",
@@ -11764,11 +11766,11 @@
       "date": "2026-12-23",
       "time": "13:04",
       "text": "- 0 取寸话\n- 0 对话\n- 亚卡莱特呃呜喵 0\n- 带着耳机看综艺一直听到持续不\n- 断节奏一致的敲击声\n- 亚卡莱特呃呜喵 0\n- 我还以为有什么虫子在我旁边\n- 亚卡莱特呃呜喵 0\n- 找了半天发现是电脑耳机漏音我\n- 一直在生存服被一个僵尸打",
-      "ocr": true,
       "images": [
         "/img/salon/e0871-1.jpg"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0870",
@@ -11777,11 +11779,11 @@
       "date": "2026-12-23",
       "time": "21:58",
       "text": "- 7 ： 38\n- 胸都是软绵绵的 - 番间\n- 0 / 80 发送",
-      "ocr": true,
       "images": [
         "/img/salon/e0870-1.jpg"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0869",
@@ -11802,11 +11804,11 @@
       "date": "2026-12-28",
       "time": "16:46",
       "text": "- 、见得最简单的就是获取后或者说到个界面的时候检晁背包然再\n- 锁之类的。解锁了就可以了，也不用写什么多余的萝莉",
-      "ocr": true,
       "images": [
         "/img/salon/e0868-1.png"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0867",
@@ -11831,11 +11833,11 @@
       "date": "2026-12-31",
       "time": "19:45",
       "text": "- OWQ\n- 0\n- 这辈子第一次想买芹菜\n- OW Q\n- 0\n- 正因为太难吃了反倒想吃了\n- OWQ\n- 0\n- 但是不知道是不是因为太难吃没人\n- 买，附近都看不到\n- OWQ\n- 0\n- 把芹菜加入蘑菇牛肉就和一个肥男\n- 插入两个女的中间进行百合破坏一\n- 样吧\n- OW Q\n- 0\n- pvz2 那个芹菜是不是直接把菜问爆\n- 了来着\n- OW Q\n- 0\n- 强度这一块\n- OWQ\n- 0\n- 那玩意原来那么弱吗\n- OWQ\n- 0\n- 老大说那个植物做起来很麻烦\n- 下午 1 ： 40\n- OW Q\n- 0\n- 如果我是老大我可能就不做这种强\n- 度又低又没人气又难做的东西了\n- OW Q\n- 0\n- 不过毕竟和老大一个家族的\n- 我的蘑菇和牛肉一觉醒来被人拿去\n- OWQ\n- 0\n- 也能理解\n- OWQ\n- 0\n- 怎么说昵\n- 代替了\n- OWQ\n- 0\n- 下午 2 ： 27\n- 找不到芹菜所以拿洋葱\n- 但是换成洋葱感觉立马就成百破变\n- 成三个女人多角恋的木柜子烂炒大\n- 戏了\n- OWQ\n- 0\n- 感觉像男大爱看的\n- 下午 2 ： 46\n- OW Q\n- 0\n- 牛肉根据史料性温，那么应该是雌\n- OW Q\n- 0\n- 本来想着买莴苣的，但是感觉莴苣\n- 和蘑菇实在是不搭，感觉莴苣的耽\n- 美属性太重了\n- OWQ\n- 0\n- 虽然如果把牛肉当作雄性的话蘑菇\n- 牛肉莴苣大概刚好能组成一个犭白日\n- 七组合吧\n- OWQ\n- 0\n- 但是我感觉犭白日七里面七海基本也\n- 是陪衬\n- OWQ\n- 0\n- 不如说柏芝和七海感觉实际不熟\n- OWQ\n- 0\n- 晚上 7 ： 33\n- OW Q\n- 0\n- 我操啊\n- OW Q\n- 0\n- 做火锅了\n- OW Q\n- 0\n- 这他妈是啥道理\n- OWQ\n- 0\n- 这和苦等十三年等来魔女之夜的回\n- 天有什么区别\n- OWQ\n- 0\n- 还是鸡肉清汤锅这种不加蘸料完全\n- 没法吃的东西",
-      "ocr": true,
       "images": [
         "/img/salon/e0866-1.jpg"
       ],
-      "eraId": "era5"
+      "eraId": "era5",
+      "ocr": true
     },
     {
       "id": "e0865",
