@@ -11391,7 +11391,9 @@
     },
     {
       "id": "e0900",
-      "memberIds": [],
+      "memberIds": [
+        "m02-da43"
+      ],
       "kind": "perfect",
       "date": "2026-12-02",
       "time": "18:23",
@@ -11491,7 +11493,9 @@
     },
     {
       "id": "e0893",
-      "memberIds": [],
+      "memberIds": [
+        "m02-da43"
+      ],
       "kind": "perfect",
       "date": "2026-12-07",
       "time": "20:14",
@@ -11693,7 +11697,9 @@
     },
     {
       "id": "e0877",
-      "memberIds": [],
+      "memberIds": [
+        "m04-1c92"
+      ],
       "kind": "perfect",
       "date": "2026-12-20",
       "time": "01:10",
@@ -11745,7 +11751,9 @@
     },
     {
       "id": "e0873",
-      "memberIds": [],
+      "memberIds": [
+        "m03-018b"
+      ],
       "kind": "perfect",
       "date": "2026-12-21",
       "time": "16:17",
@@ -11785,7 +11793,9 @@
     },
     {
       "id": "e0870",
-      "memberIds": [],
+      "memberIds": [
+        "m14-4d5c"
+      ],
       "kind": "perfect",
       "date": "2026-12-23",
       "time": "21:58",
@@ -11810,7 +11820,9 @@
     },
     {
       "id": "e0868",
-      "memberIds": [],
+      "memberIds": [
+        "m03-018b"
+      ],
       "kind": "perfect",
       "date": "2026-12-28",
       "time": "16:46",
