@@ -289,7 +289,7 @@ const members = salonMemberStats;
      索引表是构建期嵌进来的 `[[id, 位置, 簇号], …]`（833 行，约 20KB），
      不用请求，也不依赖已经渲出来的那些。
      ============================================================ */
-  type Row = [string, number, number];
+  type Row = [string, number, number, string];
   const indexTable: Row[] = (() => {
     const el = document.getElementById('salon-index');
     if (!el) return [];
@@ -335,10 +335,18 @@ const members = salonMemberStats;
     listBox ? Array.from(listBox.querySelectorAll<HTMLElement>('.salon__chunk')) : [];
   const chunkOfBox = (box: HTMLElement) => Number(box.dataset.chunk);
   const hasChunk = (n: number) => chunkBoxes().some((b) => chunkOfBox(b) === n);
+  for (const box of chunkBoxes()) chunkData.set(chunkOfBox(box), box.innerHTML);
+  let windowVersion = 0;
 
   /** 按簇号排好位置插进去（不是简单地 append：搜索可能要求中间那些簇） */
   function placeChunk(n: number, html: string, extra: boolean) {
     if (!listBox) return null;
+    // 搜索、置顶和滚动加载同一簇时，复用已有节点；进入主时间流后不再是临时簇。
+    const existing = chunkBoxes().find((b) => chunkOfBox(b) === n);
+    if (existing) {
+      if (!extra) delete existing.dataset.extra;
+      return existing;
+    }
     const box = document.createElement('div');
     box.className = 'salon__chunk';
     box.dataset.chunk = String(n);
@@ -399,7 +407,10 @@ const members = salonMemberStats;
     const lo = Number(listBox.dataset.chunkFirst);
     if (!Number.isFinite(lo) || lo <= 0) return false;
     const n = lo - 1;
+    const version = windowVersion;
     const html = await fetchChunk(n);
+    if (version !== windowVersion) return false;
+    if (Number(listBox.dataset.chunkFirst) !== lo) return hasChunk(n);
     const snap = anchorSnapshot();
     const box = placeChunk(n, html, false);
     listBox.dataset.chunkFirst = String(n);
@@ -409,6 +420,7 @@ const members = salonMemberStats;
     applyFilters();
     /* 字体/图片定下来以后行高还会动一点点，下一帧再钉一次（同一个基准，不会过量） */
     await new Promise((r) => requestAnimationFrame(() => r(null)));
+    if (version !== windowVersion) return false;
     pinTo(snap);
     salon?.dispatchEvent(new CustomEvent('salon:chunks'));
     return true;
@@ -419,7 +431,11 @@ const members = salonMemberStats;
     const hi = Number(listBox.dataset.chunkLast);
     if (!Number.isFinite(hi) || hi >= TOTAL_CHUNKS - 1) return false;
     const n = hi + 1;
-    const box = placeChunk(n, await fetchChunk(n), false);
+    const version = windowVersion;
+    const html = await fetchChunk(n);
+    if (version !== windowVersion) return false;
+    if (Number(listBox.dataset.chunkLast) !== hi) return hasChunk(n);
+    const box = placeChunk(n, html, false);
     listBox.dataset.chunkLast = String(n);
     afterChunkInsert(box);
     return true;
@@ -431,21 +447,29 @@ const members = salonMemberStats;
    * 一下子把中间几十簇全拉下来，等于又变回"一进来就加载全部"。
    */
   async function ensureChunk(n: number) {
-    if (!listBox || hasChunk(n)) return;
+    if (!listBox || chunkBoxes().some((b) => chunkOfBox(b) === n && !b.dataset.extra)) return;
+    const version = windowVersion;
     const lo = Number(listBox.dataset.chunkFirst);
     const hi = Number(listBox.dataset.chunkLast);
     if (Number.isFinite(lo) && Number.isFinite(hi) && n >= lo - 1 && n <= hi + 1) {
-      while (Number(listBox.dataset.chunkFirst) > n) if (!(await loadPrev())) break;
-      while (Number(listBox.dataset.chunkLast) < n) if (!(await loadNext())) break;
+      while (version === windowVersion && Number(listBox.dataset.chunkFirst) > n) if (!(await loadPrev())) break;
+      while (version === windowVersion && Number(listBox.dataset.chunkLast) < n) if (!(await loadNext())) break;
       return;
     }
-    /* 重建：清掉所有非临时的簇，换成 [n-1, n, n+1] */
-    for (const b of chunkBoxes()) if (!b.dataset.extra) b.remove();
+    /* 先取齐新窗口再替换，避免慢请求或失败把当前时间流拆成两段。 */
+    const nextVersion = ++windowVersion;
     const from = Math.max(0, n - 1);
     const to = Math.min(TOTAL_CHUNKS - 1, n + 1);
+    const chunks = await Promise.all(Array.from({ length: to - from + 1 }, (_, i) => fetchChunk(from + i)));
+    if (nextVersion !== windowVersion) return;
+    ++windowVersion; // 新窗口提交前，旧窗口可能还有另一条滚动请求在途。
+    for (const b of chunkBoxes()) {
+      const i = chunkOfBox(b);
+      if (!b.dataset.extra && (i < from || i > to)) b.remove();
+    }
+    chunks.forEach((html, i) => placeChunk(from + i, html, false));
     listBox.dataset.chunkFirst = String(from);
     listBox.dataset.chunkLast = String(to);
-    for (let i = from; i <= to; i += 1) placeChunk(i, await fetchChunk(i), false);
     afterChunkInsert(null);
   }
 
@@ -689,11 +713,14 @@ const members = salonMemberStats;
 
   if (tlBox && listBox && indexTable.length) {
     /** 离某个位置最近的那条精华（在全表里找） */
-    const nearest = (want: number) => {
+    const dayOf = (date?: string) => date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? Date.parse(date) : NaN;
+    const nearest = (want: number, date?: string) => {
+      const day = dayOf(date);
       let best: { id: string; t: number } | null = null;
       let bestD = Infinity;
-      for (const [id, t] of indexTable) {
-        const d = Math.abs(t - want);
+      for (const [id, t, , itemDate] of indexTable) {
+        // 日历日期不会随开放年代的时间轴每天伸长而变；模糊节点才沿用相对坐标。
+        const d = Number.isFinite(day) ? Math.abs(dayOf(itemDate) - day) : Math.abs(t - want);
         if (d < bestD) {
           bestD = d;
           best = { id, t };
@@ -730,11 +757,15 @@ const members = salonMemberStats;
       }
     };
 
-    const jumpTo = async (want: number) => {
-      const near = nearest(want);
+    let jumpVersion = 0;
+    const jumpTo = async (want: number, date?: string) => {
+      const version = ++jumpVersion;
+      const near = nearest(want, date);
       if (!near) return;
+      ++windowVersion; // 即使新目标已在列表内，也要取消较早的远跳。
       const n = chunkOfId(near.id);
       if (n !== null) await ensureChunk(n);
+      if (version !== jumpVersion) return;
       const el = document.getElementById(near.id);
       if (el) scrollToItem(el);
     };
@@ -764,16 +795,17 @@ const members = salonMemberStats;
           鼠标底下那一条就白点了。这一次点击归"点塔吊"这条路。
         */
         ev.stopPropagation();
-        void jumpTo(want);
+        void jumpTo(want, item.dataset.date);
       },
       true
     );
 
     /* 刻度：时间轴把"点到了哪个位置"报上来，这里找最近的那条 */
     tlBox.addEventListener('tl:pick', (ev) => {
-      const want = Number((ev as CustomEvent<{ param?: number }>).detail?.param);
+      const detail = (ev as CustomEvent<{ param?: number; date?: string }>).detail;
+      const want = Number(detail?.param);
       if (!Number.isFinite(want)) return;
-      void jumpTo(want);
+      void jumpTo(want, detail?.date);
     });
   }
 
@@ -801,7 +833,7 @@ const members = salonMemberStats;
   let keyword = '';
   let matchedIds: Set<string> | null = null; // null = 没在搜
   let searchIndex: Map<string, string> | null = null; // id → 检索文本
-  let searchPending = false;
+  let searchPending: Promise<void> | null = null;
   /** id → 这条精华的成员名（置顶要用；和搜索共用 `/salon.json` 那一份） */
   let namesById: Map<string, string[]> | null = null;
   /** 置顶区里搬过去的条目（还原时按簇的缓存重画） */
@@ -871,9 +903,9 @@ const members = salonMemberStats;
    * 取的是**最近的**那些（簇号大的），因为找东西时多半是在找近期的。
    */
   const MAX_MATCH_SHOWN = 60;
-  let loadingMatches = false;
-  const ensureMatches = async (ids: string[]) => {
-    if (loadingMatches || !listBox) return;
+  let searchVersion = 0;
+  const ensureMatches = async (ids: string[], version = searchVersion) => {
+    if (!listBox || version !== searchVersion) return;
     const want = ids
       .map((id) => chunkOfId(id))
       .filter((n): n is number => n !== null && !hasChunk(n))
@@ -881,20 +913,17 @@ const members = salonMemberStats;
       .slice(0, MAX_MATCH_SHOWN);
     if (!want.length) return;
     const need = [...new Set(want)];
-    loadingMatches = true;
     try {
       for (const n of need) {
         if (hasChunk(n)) continue;
-        placeChunk(n, await fetchChunk(n), true);
+        const html = await fetchChunk(n);
+        if (version !== searchVersion) return;
+        placeChunk(n, html, true);
       }
-      syncFolds();
-      applyFilters();
-      salon?.dispatchEvent(new CustomEvent('salon:chunks'));
     } catch {
       /* 取不到就先显示已有的那些 */
-    } finally {
-      loadingMatches = false;
     }
+    if (version === searchVersion) afterChunkInsert(null);
   };
 
   /**
@@ -903,9 +932,7 @@ const members = salonMemberStats;
    *   · 搜索：整段文本（成员名 + 日期 + 时刻 + 正文）里找关键词；
    *   · 置顶：判断"这条精华的参与人是不是都在点亮的那几个里"。
    */
-  const loadSearchIndex = async () => {
-    if (searchIndex || searchPending) return;
-    searchPending = true;
+  const fetchSearchIndex = async () => {
     try {
       const res = await fetch(`${BASE.replace(/\/$/, '')}/salon.json`);
       if (!res.ok) return;
@@ -926,13 +953,16 @@ const members = salonMemberStats;
       namesById = names;
     } catch {
       /* 网络不行就当没索引：只能筛已经渲出来的那些 */
-    } finally {
-      searchPending = false;
     }
+  };
+  const loadSearchIndex = () => {
+    if (searchIndex) return Promise.resolve();
+    return (searchPending ??= fetchSearchIndex().finally(() => { searchPending = null; }));
   };
 
   /** 清掉搜索时临时插进来的那些簇，窗口回到连续的那一段 */
   const dropExtraChunks = () => {
+    ++searchVersion;
     for (const b of chunkBoxes()) if (b.dataset.extra) b.remove();
   };
 
@@ -944,7 +974,9 @@ const members = salonMemberStats;
       applyFilters();
       return;
     }
+    const version = ++searchVersion;
     await loadSearchIndex();
+    if (version !== searchVersion) return;
     const ids: string[] = [];
     if (searchIndex) {
       for (const [id, hay] of searchIndex) if (hay.includes(keyword)) ids.push(id);

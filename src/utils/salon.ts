@@ -78,6 +78,8 @@ export interface SalonEssence {
   date: string;
   /** HH:MM，可能为空（完美对话只有日期，原数据里有的也没写时刻） */
   time: string;
+  /** 有 QQ 原始记录时才填写，仅用于同一分钟内排序。 */
+  timeSecond?: number;
   text: string;
   /** 正文是截图 OCR 自动转录的（尚未人工校对） */
   ocr?: boolean;
@@ -125,7 +127,8 @@ export const salonEssences: SalonEssence[] = [...(DATA.essences ?? [])]
   .filter((e) => e && e.id && e.date)
   /* 老数据里可能只有 memberId：读进来就归一到 memberIds，后面所有渲染只认 memberIds */
   .map((e) => ({ ...e, memberIds: essenceIds(e) }))
-  .sort((a, b) => `${a.date} ${a.time || '00:00'}`.localeCompare(`${b.date} ${b.time || '00:00'}`) || a.id.localeCompare(b.id));
+  .sort((a, b) => `${a.date} ${a.time || '00:00'}`.localeCompare(`${b.date} ${b.time || '00:00'}`)
+    || (a.timeSecond ?? -1) - (b.timeSecond ?? -1) || a.id.localeCompare(b.id));
 
 const MEMBERS = new Map(salonMembers.map((m) => [m.id, m]));
 

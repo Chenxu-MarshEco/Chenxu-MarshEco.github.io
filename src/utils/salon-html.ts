@@ -194,7 +194,7 @@ export function chunkHtml(n: number, params: Map<string, number>): string {
 }
 
 /**
- * 给页面嵌的那张索引表：每条精华一行 `[id, 时间轴位置, 簇号]`。
+ * 给页面嵌的索引表：每条精华一行 `[id, 时间轴位置, 簇号, 日期]`。
  *
  * 为什么需要它：页面上只渲一簇，而"点时间轴刻度 → 跳到最近那条精华"要在**全部 833 条**
  * 里找最近的（它可能还没渲出来）。表很小（833 行 ≈ 20KB），一次嵌进页面就不用请求。
@@ -202,6 +202,6 @@ export function chunkHtml(n: number, params: Map<string, number>): string {
  */
 export function salonIndexJson(params: Map<string, number>): string {
   return JSON.stringify(
-    salonEssences.map((e, i) => [e.id, params.get(e.id) ?? 0, chunkOfIndex(i)])
+    salonEssences.map((e, i) => [e.id, params.get(e.id) ?? 0, chunkOfIndex(i), e.date])
   );
 }
