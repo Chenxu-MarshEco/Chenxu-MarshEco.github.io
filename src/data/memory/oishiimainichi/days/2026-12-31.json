@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-31",
+  "entries": [
+    {
+      "time": "12:34",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c"
+      ],
+      "text": "凉拌猪头肉",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261231-furian-aaa55465e16707afaaee6cba2cdde7f8.jpg"
+      ],
+      "tag": "午餐"
+    },
+    {
+      "time": "18:53",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c"
+      ],
+      "text": "敲虾拌饭",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20261231-furian-184a281b73e55540b53a5b59d96033ac.jpg"
+      ],
+      "tag": "晚餐"
+    }
+  ]
+}

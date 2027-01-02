@@ -1,0 +1,56 @@
+{
+  "date": "2027-01-01",
+  "entries": [
+    {
+      "time": "13:31",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c"
+      ],
+      "text": "自炖火锅",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20270101-furian-3404f595d73f44c4a9b4614087aa9f18.jpg"
+      ],
+      "tag": "午餐"
+    },
+    {
+      "time": "13:49",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c"
+      ],
+      "text": "火锅涮吊龙&鸭肠（急吧出锅版）",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20270101-furian-5bbd7cb1bbc3fc83944764d47fcb2ad5.jpg"
+      ],
+      "tag": "午餐"
+    },
+    {
+      "time": "20:20",
+      "qq": "",
+      "name": "",
+      "memberId": "m14-4d5c",
+      "memberIds": [
+        "m14-4d5c"
+      ],
+      "text": "酸菜炒蛋盖饭",
+      "comment": "",
+      "link": "",
+      "linkText": "",
+      "images": [
+        "/img/uploads/20270101-furian-e18ba21c6ffd8b467f161a6616293adf.jpg"
+      ],
+      "tag": "晚餐"
+    }
+  ]
+}
